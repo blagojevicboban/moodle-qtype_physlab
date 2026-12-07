@@ -338,8 +338,9 @@ class labs {
      * @return bool
      */
     private static function valid_tangent(array $r, float $earth): bool {
-        if ($r['turns'] < 1 || $r['turns'] > 20 || $r['turns'] != floor($r['turns']) || $r['I'] < 0 || $r['I'] > 1.05
-                || $r['alpha'] != round($r['alpha'])) {
+        $whole = $r['turns'] >= 1 && $r['turns'] <= 20 && $r['turns'] == floor($r['turns'])
+            && $r['alpha'] == round($r['alpha']);
+        if (!$whole || $r['I'] < 0 || $r['I'] > 1.05) {
             return false;
         }
         $bc = fn(float $current) => self::MU0 * $r['turns'] * $current / 0.2 * 1e6;
