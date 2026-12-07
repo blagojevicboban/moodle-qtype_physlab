@@ -1,16 +1,33 @@
+<p>Physics quiz questions checked on the Moodle server: numbers with a unit and a tolerance, per-student values, a graph to read from, virtual laboratory exercises with a table of measurements and predict-observe-explain questions.</p>
 <div>
-  <p><strong>PhysLab question type: physics answers with units</strong></p>
-  <p><em>Physics questions answered with a number and a unit, converted and checked on the server.</em></p>
-  <div>
-    <a href="https://github.com/blagojevicboban/moodle-qtype_physlab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-qtype_physlab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
-    <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
-    <a href="https://github.com/blagojevicboban/moodle-qtype_physlab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
-  </div>
-  <hr>
-  <p><strong>Status</strong></p>
-  <p>Version 0.1: one numeric answer with a unit and a tolerance. 72 km/h is accepted for 20 m/s, 298.15 K for 25 &deg;C.
-  Laboratory exercises and per-student values come in the next versions.</p>
-  <ul>
-    <li><strong>Translatable:</strong> English and Serbian (Latin and Cyrillic) strings.</li>
-  </ul>
+<a href="https://github.com/blagojevicboban/moodle-qtype_physlab/actions/workflows/ci.yml" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-qtype_physlab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
+<a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
+<a href="https://github.com/blagojevicboban/moodle-qtype_physlab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
 </div>
+<p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com">https://demo.codelabedu.com</a></p>
+<p><strong>What's new in 0.3.0</strong></p>
+<ul>
+<li><strong>First public release:</strong> three kinds of question in one type.</li>
+<li><strong>Laboratory exercise:</strong> the student does one of the five laboratory exercises of the first grade in the question; the server checks every row of the table against the hidden values of the attempt and the accuracy of the instruments.</li>
+<li><strong>Predict, observe, explain:</strong> the student locks a prediction, runs the experiment and chooses one of the teacher's explanations; only the explanation is graded.</li>
+</ul>
+<p><strong>Core capabilities</strong></p>
+<ul>
+<li><strong>Number with a unit:</strong> the student may answer in any unit of the same kind; 72 km/h is accepted for 20 m/s. A missing or wrong unit gets its own feedback and an optional part of the mark.</li>
+<li><strong>Per-student values:</strong> parameters such as a mass from 2 to 10 kg in steps of 0.5, and a correct answer given as a formula; the seed is stored in the attempt, so a review or a regrade shows the same numbers.</li>
+<li><strong>Graph to read from:</strong> points given as formulas of the parameters are drawn on the server as SVG, so the numbers are not sent to the browser as data.</li>
+<li><strong>Backup and restore:</strong> all settings are part of the course backup.</li>
+</ul>
+<p><strong>The PhysLab plugins</strong></p>
+<ul>
+<li><strong>filter_physlab:</strong> shows the embedded exercises and holds the simulations. Required, version 0.4.0 or later.</li>
+<li><strong>PhysLab for TinyMCE (tiny_physlab):</strong> an editor button to insert an exercise into the question text.</li>
+<li><strong>PhysLab question type (qtype_physlab, this plugin):</strong> the questions checked on the server.</li>
+</ul>
+<p><strong>Requirements</strong></p>
+<ul>
+<li>Moodle 4.5 to 5.3.</li>
+<li>The filter plugin filter_physlab.</li>
+<li>Maturity: alpha. Exercises of the second grade will be added to the question type in the next versions.</li>
+</ul>
+<p>Source code and issue tracker: <a href="https://github.com/blagojevicboban/moodle-qtype_physlab">https://github.com/blagojevicboban/moodle-qtype_physlab</a></p>
