@@ -26,7 +26,20 @@ $string['answer'] = 'Tačan odgovor';
 $string['answer_help'] = 'Očekivani broj u jedinici ispod, na primer 20 ili 1.6e-19, ili formula parametara, na primer m*g*sin(alpha*pi()/180). Formule koriste decimalnu tačku i funkcije sin, cos, tan (u radijanima), sqrt, ln, log, exp, abs i pi().';
 $string['answerwithunit'] = 'Odgovor (broj i jedinica):';
 $string['correctansweris'] = 'Tačan odgovor je: {$a}';
+$string['draw_aria'] = 'Površina za crtanje';
+$string['draw_clear'] = 'Obriši sve';
+$string['draw_correctis'] = 'Očekivani grafik:';
+$string['draw_feedback'] = 'Tvoj grafik se poklapa sa očekivanim na {$a->hit} od {$a->total} mesta.';
+$string['draw_hint'] = 'Klikni u dijagram da postaviš tačku, prevuci tačku da je pomeriš, dvaput klikni tačku da je ukloniš. Tačke se spajaju pravim linijama.';
+$string['draw_summary'] = 'Grafik od {$a} tačaka';
+$string['draw_text'] = 'Crtež kao tekst';
+$string['draw_undo'] = 'Poništi';
 $string['error_answer'] = 'Upiši samo broj (9.81 ili 1.6e-19) ili formulu parametara koja daje broj za sve njihove vrednosti; jedinica ide u svoje polje.';
+$string['error_draw_broken'] = 'Očekivani grafik ovog pitanja ne može da se izračuna.';
+$string['error_draw_empty'] = 'Nacrtaj grafik: klikni u dijagram i postavi bar dve tačke.';
+$string['error_fbd_broken'] = 'Očekivane sile ovog pitanja ne mogu da se izračunaju.';
+$string['error_fbd_empty'] = 'Nacrtaj bar jednu silu.';
+$string['error_forces'] = 'Upiši sile po jednu u redu kao "vrsta; ugao" ili "vrsta; ugao; veličina", sa poznatom vrstom i formulama koje rade za svaku vrednost parametara; nagib kose ravni mora biti od 0 do 85.';
 $string['error_graphpoints'] = 'Upiši po jednu tačku u redu kao "x; y" (brojevi ili formule parametara), najmanje 2 i najviše {$a} tačaka, a x ne sme da opada.';
 $string['error_placeholder'] = 'Ove oznake ne imenuju nijedan parametar: {$a}.';
 $string['error_poechoices'] = 'Upiši najmanje dva objašnjenja, jedno po redu, i označi tačna sa *.';
@@ -35,9 +48,35 @@ $string['error_preset_poe'] = 'Izaberi vežbu sa predviđanjem.';
 $string['error_tolerance'] = 'Upiši toleranciju kao broj (u jedinici pitanja) ili kao procenat, na primer 0.1 ili 2%.';
 $string['error_tolerance_offset'] = 'Za temperaturu u °C koristi apsolutnu toleranciju, na primer 0.3.';
 $string['error_unit'] = 'Ova jedinica nije poznata. Koristi SI oznake kao m/s, m/s^2, kJ/(kg*K), °C ili kWh.';
+$string['fbd_body'] = 'telo';
+$string['fbd_correctis'] = 'Očekivane sile: {$a}';
+$string['fbd_feedback'] = 'Tačnih sila: {$a->right} od {$a->total}; sila koje ne treba da postoje: {$a->extra}.';
+$string['fbd_hint'] = 'Izaberi vrstu sile, pa prevuci od sredine tela u smeru sile. Duža strelica je veća sila.';
+$string['fbd_kind'] = 'Vrsta sile';
+$string['fbd_remove'] = 'Ukloni';
+$string['fbd_summary'] = 'Sile: {$a}';
 $string['feedback_number'] = 'Broj je tačan, ali jedinica nedostaje ili nije dobra.';
 $string['feedback_unit'] = 'Proveri jedinicu: tvoj odgovor meri nešto drugo ili jedinica nedostaje.';
 $string['feedback_unparsed'] = 'Odgovor ne može da se pročita. Upiši broj i jedinicu, na primer 20 m/s ili 1,6·10^-19 C.';
+$string['force_applied'] = 'spoljašnja sila';
+$string['force_buoyancy'] = 'sila potiska';
+$string['force_drag'] = 'otpor sredine';
+$string['force_electric'] = 'električna sila';
+$string['force_friction'] = 'trenje';
+$string['force_magnetic'] = 'magnetna sila';
+$string['force_normal'] = 'normalna sila';
+$string['force_spring'] = 'elastična sila';
+$string['force_tension'] = 'sila zatezanja';
+$string['force_weight'] = 'težina';
+$string['forces'] = 'Očekivane sile';
+$string['forces_help'] = 'Jedna sila po redu u obliku "vrsta; ugao; veličina". Vrsta je jedna od: weight, normal, friction, applied, tension, buoyancy, drag, spring, electric ili magnetic. Ugao je u stepenima od x ose, suprotno kazaljci sata (0 udesno, 90 gore, 270 dole), broj ili formula parametara. Veličina je neobavezna: broj ili formula, i ako je zadata, upoređuju se dužine strelica sa njom (najduža sila je 1). Red "scene; flat" crta podlogu ispod tela, "scene; incline; alpha" kosu ravan nagiba alpha u stepenima (0 do 85). Na primer telo na kosoj ravni:
+
+    scene; incline; alpha
+    weight; 270; 1
+    normal; 90 + alpha; cos(alpha*pi()/180)
+    friction; alpha; sin(alpha*pi()/180)
+
+Smerovi se proveravaju sa greškom do 15 stepeni. Sila koja ne treba da postoji oduzima pola poena jedne sile.';
 $string['graphheader'] = 'Grafik za čitanje';
 $string['graphpoints'] = 'Tačke grafika';
 $string['graphpoints_help'] = 'Ostavi prazno ako nema grafika. Inače po jedna tačka u redu kao "x; y"; tačke se spajaju pravim linijama, na primer v-t grafik:
@@ -66,6 +105,8 @@ $string['labresult_lab-reaction-time'] = 'Tvoj rezultat: srednje vreme reakcije 
 $string['labresult_lab-salt-freezing'] = 'Tvoj rezultat: nagib T u zavisnosti od soli, u °C·kg/g =';
 $string['labresult_lab-tangent-galvanometer'] = 'Tvoj rezultat: horizontalna komponenta Zemljinog polja Bh =';
 $string['mode'] = 'Vrsta';
+$string['mode_draw'] = 'Crtanje grafika';
+$string['mode_fbd'] = 'Crtanje sila na telo';
 $string['mode_help'] = 'Broj sa jedinicom: odgovor je broj sa jedinicom, proverava se na serveru.
 
 Laboratorijska vežba: učenik u pitanju radi jednu od laboratorijskih vežbi PhysLab-a. Svaki red tabele merenja proverava se prema skrivenim vrednostima pokušaja (na primer nepoznatom otporniku) i tačnosti instrumenata; rezultat mora da se slaže sa ispravnim redovima.

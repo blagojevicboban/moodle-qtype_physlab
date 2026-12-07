@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0
+
+- Phase 6: two new kinds of question in which the student draws. Draw a graph (`mode` draw): points placed in the
+  browser (`amd/src/draw.js`) are compared with the expected graph of the question at 20 places along it, within a
+  tolerance in the unit of y or a percentage of the height; the expected graph stays hidden until the answer is shown.
+  Draw the forces on a body (`mode` fbd): arrows of a chosen kind, direction and length are compared with the forces
+  the teacher lists (`kind; angle; size`, with a flat or inclined scene); 15 degrees for the direction, 0.2 for the
+  relative size, half a mark off for every force that should not be there. New field `forces` (upgrade, backup and
+  restore), classes `local/draw.php` and `local/fbd.php` with tests.
+
 ## 0.4.0
 
 - Second grade: the laboratory exercises II-1 (tangent galvanometer, the horizontal field of the Earth), II-2 (the

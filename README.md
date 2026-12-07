@@ -59,7 +59,26 @@ The student locks a prediction in the exercise, runs it and then chooses one of 
 line, the correct ones start with `*`). The exercise does not show its own explanation. Only the explanation is
 graded; the prediction is saved with the response. The response is complete only after the experiment has run.
 
-Requires `filter_physlab` 0.4.0 or later.
+### Draw a graph
+
+The student draws a graph in the browser: a click puts a point, a drag moves it, a double click removes it, and the
+points are joined by straight lines. The expected graph is the "Points of the graph" of the question (formulas of the
+parameters, so every student can have their own), the tolerance is a number in the unit of y or a percentage of the
+height of the graph (8 % when empty). The server compares the drawing with the expected curve at 20 places along it;
+the mark is the share of places that agree, and 90 % or more is the full mark. The expected graph is not shown in the
+question, only in the right answer after the attempt.
+
+### Draw the forces on a body
+
+The student chooses the kind of force (weight, normal force, friction, applied force, tension, buoyancy, drag, spring,
+electric, magnetic) and drags from the body in the direction of the force; a longer arrow is a larger force. The
+teacher writes the expected forces as `kind; angle; size` (angles in degrees from the x axis, counterclockwise, as
+formulas of the parameters; the size is optional) and the picture as `scene; flat` or `scene; incline; alpha`. A force
+is right when its kind agrees and its direction is within 15 degrees; with sizes, the relative length (the longest
+force is 1) must be within 0.2, otherwise the force gets half a mark. A force that should not be there costs half a
+force. Both kinds of drawing have a text box ("The drawing as text") for those who do not use a pointer.
+
+Requires `filter_physlab` 0.6.0 or later.
 
 ## License
 

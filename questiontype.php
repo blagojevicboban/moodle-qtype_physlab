@@ -44,7 +44,7 @@ class qtype_physlab extends question_type {
      */
     public function extra_question_fields(): array {
         return ['qtype_physlab_options', 'answer', 'unit', 'tolerance', 'unitfraction', 'params',
-            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices'];
+            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices', 'forces'];
     }
 
     /**
@@ -56,7 +56,7 @@ class qtype_physlab extends question_type {
      */
     public function get_possible_responses($questiondata) {
         $mode = $questiondata->options->mode ?? 'numeric';
-        if ($mode === 'lab') {
+        if ($mode === 'lab' || $mode === 'draw' || $mode === 'fbd') {
             return [];
         }
         if ($mode === 'poe') {

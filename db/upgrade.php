@@ -69,5 +69,15 @@ function xmldb_qtype_physlab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120702, 'qtype', 'physlab');
     }
 
+    if ($oldversion < 2026120801) {
+        // Draw and fbd modes: the expected forces of a free-body diagram.
+        $table = new xmldb_table('qtype_physlab_options');
+        $field = new xmldb_field('forces', XMLDB_TYPE_TEXT, null, null, null, null, null, 'poechoices');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2026120801, 'qtype', 'physlab');
+    }
+
     return true;
 }
