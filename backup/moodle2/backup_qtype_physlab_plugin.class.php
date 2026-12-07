@@ -23,7 +23,7 @@
  */
 
 /**
- * Backs up qtype_physlab_options (the answer, unit, tolerance, parameters and graph).
+ * Backs up qtype_physlab_options (the answer, unit, tolerance, parameters, graph, mode, exercise and explanations).
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
@@ -42,7 +42,7 @@ class backup_qtype_physlab_plugin extends backup_qtype_plugin {
         $plugin->add_child($pluginwrapper);
 
         $physlab = new backup_nested_element('physlab', ['id'], ['answer', 'unit', 'tolerance', 'unitfraction', 'params',
-            'graphpoints', 'graphxlabel', 'graphylabel']);
+            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices']);
         $pluginwrapper->add_child($physlab);
 
         $physlab->set_source_table('qtype_physlab_options', ['questionid' => backup::VAR_PARENTID]);

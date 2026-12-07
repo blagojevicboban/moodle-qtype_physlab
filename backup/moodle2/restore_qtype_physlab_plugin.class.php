@@ -49,6 +49,9 @@ class restore_qtype_physlab_plugin extends restore_qtype_plugin {
 
         $data = (object)$data;
         $oldid = $data->id;
+        // Backups made before the lab and poe modes.
+        $data->mode = $data->mode ?? 'numeric';
+        $data->tableweight = $data->tableweight ?? 30;
 
         if ($this->get_mappingid('question_created', $this->get_old_parentid('question'))) {
             $data->questionid = $this->get_new_parentid('question');
