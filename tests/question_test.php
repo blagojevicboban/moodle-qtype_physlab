@@ -247,4 +247,43 @@ final class question_test extends \advanced_testcase {
         $this->assertSame('kg·m²·s⁻³', \qtype_physlab_renderer::pretty_unit('kg*m^2*s^(-3)'));
         $this->assertSame('°C', \qtype_physlab_renderer::pretty_unit('°C'));
     }
+
+    /**
+     * Draw mode: braking from the starting speed of the attempt; the expected graph is not shown in the question.
+     */
+    public function test_draw_mode(): void {
+        $question = $this->make_question();
+        $question->mode = 'draw';
+        $question->params = 'v = 10 .. 30 step 5';
+        $question->graphpoints = "0; v\n4; 0";
+        $question->tolerance = '';
+        $question->personalise(7);
+        $v = $question->get_values()['v'];
+        $this->assertSame(['drawing' => PARAM_RAW], $question->get_expected_data());
+        $this->assertStringNotContainsString('svg', $question->format_questiontext(new \question_attempt($question, 1)));
+        $this->assertFalse($question->is_complete_response(['drawing' => '0; 1']));
+        $this->assertFalse($question->is_complete_response([]));
+        $right = ['drawing' => "0; $v\n4; 0"];
+        $this->assertTrue($question->is_complete_response($right));
+        $this->assertSame(1.0, $question->grade_response($right)[0]);
+        $this->assertLessThan(0.3, $question->grade_response(['drawing' => "0; 0\n4; $v"])[0]);
+        $this->assertNull($question->get_correct_response());
+    }
+
+    /**
+     * Forces mode: weight and normal force on the ground.
+     */
+    public function test_fbd_mode(): void {
+        $question = $this->make_question();
+        $question->mode = 'fbd';
+        $question->forces = "scene; flat\nweight; 270; 1\nnormal; 90; 1";
+        $question->personalise(3);
+        $this->assertFalse($question->is_complete_response(['drawing' => 'weight; 270']));
+        $both = ['drawing' => "weight; 272; 1\nnormal; 88; 1.05"];
+        $this->assertTrue($question->is_complete_response($both));
+        $this->assertSame(1.0, $question->grade_response($both)[0]);
+        $this->assertEqualsWithDelta(0.5, $question->grade_response(['drawing' => 'weight; 270; 1'])[0], 1e-9);
+        $this->assertSame(0.0, $question->grade_response(['drawing' => 'applied; 0; 1'])[0]);
+        $this->assertSame(['right' => 2, 'total' => 2, 'extra' => 0, 'fraction' => 1.0], $question->drawing_check($both));
+    }
 }

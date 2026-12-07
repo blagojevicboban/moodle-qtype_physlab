@@ -27,6 +27,8 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/question/type/questionbase.php');
 
 use qtype_physlab\local\checker;
+use qtype_physlab\local\draw;
+use qtype_physlab\local\fbd;
 use qtype_physlab\local\graph;
 use qtype_physlab\local\labs;
 use qtype_physlab\local\params;
@@ -80,6 +82,9 @@ class qtype_physlab_question extends question_graded_automatically {
     /** @var string Explanations to choose from in poe mode, one per line; the correct ones start with *. */
     public $poechoices = '';
 
+    /** @var string The expected forces of a free-body diagram, one kind; angle; size per line. */
+    public $forces = '';
+
     /** @var int|null Seed of the attempt. */
     protected $seed = null;
 
@@ -94,6 +99,12 @@ class qtype_physlab_question extends question_graded_automatically {
 
     /** @var string Mode: a number with a unit. */
     public const NUMERIC = 'numeric';
+
+    /** @var string Mode: the student draws a graph. */
+    public const DRAW = 'draw';
+
+    /** @var string Mode: the student draws the forces on a body. */
+    public const FBD = 'fbd';
 
     /** @var string Mode: a laboratory exercise with its table and result. */
     public const LAB = 'lab';
@@ -193,6 +204,70 @@ class qtype_physlab_question extends question_graded_automatically {
     }
 
     /**
+     * The expected curve of a drawn graph for the values of the attempt.
+     *
+     * @return array[]|null points, null when the formulas fail
+     */
+    public function expected_curve(): ?array {
+        $formulas = graph::parse((string)$this->graphpoints);
+        return $formulas === null ? null : graph::points($formulas, $this->get_values());
+    }
+
+    /**
+     * The expected forces and scene of a free-body diagram for the values of the attempt.
+     *
+     * @return array|null forces and scene, null when the formulas fail
+     */
+    public function expected_forces(): ?array {
+        $spec = fbd::parse_spec((string)$this->forces);
+        return $spec === null ? null : fbd::evaluate($spec, $this->get_values());
+    }
+
+    /**
+     * The points of the drawing in a response (draw mode).
+     *
+     * @param array $response
+     * @return array[]
+     */
+    public function drawn_points(array $response): array {
+        $text = $response['drawing'] ?? '';
+        return is_string($text) && strlen($text) <= self::MAX_TABLE_BYTES ? draw::parse($text) : [];
+    }
+
+    /**
+     * The forces of the drawing in a response (fbd mode).
+     *
+     * @param array $response
+     * @return array[]
+     */
+    public function drawn_forces(array $response): array {
+        $text = $response['drawing'] ?? '';
+        return is_string($text) && strlen($text) <= self::MAX_TABLE_BYTES ? fbd::parse_drawing($text) : [];
+    }
+
+    /**
+     * How well the drawing of a response agrees with the expected one.
+     *
+     * @param array $response
+     * @return array fraction (0 to 1) and the counts of the comparison (hit, total or right, total, extra)
+     */
+    public function drawing_check(array $response): array {
+        if ($this->mode === self::DRAW) {
+            $curve = $this->expected_curve();
+            if ($curve === null) {
+                return ['fraction' => 0.0, 'hit' => 0, 'total' => draw::SAMPLES];
+            }
+            $tolerance = draw::tolerance((string)$this->tolerance, $curve);
+            return draw::compare($curve, $this->drawn_points($response), $tolerance);
+        }
+        $expected = $this->expected_forces();
+        if ($expected === null) {
+            return ['fraction' => 0.0, 'right' => 0, 'total' => 0, 'extra' => 0];
+        }
+        return fbd::compare($expected['forces'], $this->drawn_forces($response));
+    }
+
+    /**
      * The explanations of poe mode.
      *
      * @return array[] text, correct
@@ -247,7 +322,9 @@ class qtype_physlab_question extends question_graded_automatically {
             'questiontext',
             $this->id
         );
-        return html_writer::nonempty_tag('div', $text, ['class' => 'clearfix']) . $this->graph_html();
+        // In draw mode the graph is the answer: it must not be shown.
+        $graph = $this->mode === self::NUMERIC ? $this->graph_html() : '';
+        return html_writer::nonempty_tag('div', $text, ['class' => 'clearfix']) . $graph;
     }
 
     /**
@@ -275,6 +352,9 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return array
      */
     public function get_expected_data(): array {
+        if ($this->mode === self::DRAW || $this->mode === self::FBD) {
+            return ['drawing' => PARAM_RAW];
+        }
         if ($this->mode === self::POE) {
             return ['prediction' => PARAM_INT, 'observed' => PARAM_INT, 'choice' => PARAM_INT];
         }
@@ -302,6 +382,12 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return bool
      */
     public function is_complete_response(array $response): bool {
+        if ($this->mode === self::DRAW) {
+            return count($this->drawn_points($response)) >= 2;
+        }
+        if ($this->mode === self::FBD) {
+            return count($this->drawn_forces($response)) >= 1;
+        }
         if ($this->mode === self::POE) {
             return $this->observed($response) && $this->chosen($response) > 0;
         }
@@ -321,6 +407,9 @@ class qtype_physlab_question extends question_graded_automatically {
     public function get_validation_error(array $response): string {
         if ($this->is_complete_response($response)) {
             return '';
+        }
+        if ($this->mode === self::DRAW || $this->mode === self::FBD) {
+            return get_string('error_' . $this->mode . '_empty', 'qtype_physlab');
         }
         if ($this->mode === self::POE) {
             return get_string($this->observed($response) ? 'poe_choose' : 'poe_runfirst', 'qtype_physlab');
@@ -354,6 +443,17 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return string|null
      */
     public function summarise_response(array $response) {
+        if ($this->mode === self::DRAW) {
+            $count = count($this->drawn_points($response));
+            return $count ? get_string('draw_summary', 'qtype_physlab', $count) : null;
+        }
+        if ($this->mode === self::FBD) {
+            $forces = $this->drawn_forces($response);
+            return $forces ? get_string('fbd_summary', 'qtype_physlab', implode(', ', array_map(
+                fn($force) => get_string('force_' . $force[0], 'qtype_physlab') . ' ' . round($force[1]) . '°',
+                $forces
+            ))) : null;
+        }
         if ($this->mode === self::POE) {
             $choice = $this->chosen($response);
             if (!$this->observed($response) && !$choice) {
@@ -378,6 +478,10 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return array
      */
     public function get_correct_response(): ?array {
+        if ($this->mode === self::DRAW || $this->mode === self::FBD) {
+            // Many drawings are right.
+            return null;
+        }
         if ($this->mode === self::POE) {
             foreach ($this->poe_choices() as $i => $choice) {
                 if ($choice['correct']) {
@@ -437,6 +541,10 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return array [fraction, question_state]
      */
     public function grade_response(array $response): array {
+        if ($this->mode === self::DRAW || $this->mode === self::FBD) {
+            $fraction = $this->drawing_check($response)['fraction'];
+            return [$fraction, question_state::graded_state_for_fraction($fraction)];
+        }
         if ($this->mode === self::POE) {
             $choice = $this->chosen($response);
             $fraction = $choice && $this->poe_choices()[$choice - 1]['correct'] ? 1.0 : 0.0;

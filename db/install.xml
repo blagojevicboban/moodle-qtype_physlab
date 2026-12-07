@@ -16,10 +16,11 @@
         <FIELD NAME="graphpoints" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Points of the graph to read from, one x; y per line"/>
         <FIELD NAME="graphxlabel" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the x axis of the graph"/>
         <FIELD NAME="graphylabel" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the y axis of the graph"/>
-        <FIELD NAME="mode" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="numeric" SEQUENCE="false" COMMENT="numeric, lab or poe"/>
+        <FIELD NAME="mode" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="numeric" SEQUENCE="false" COMMENT="numeric, lab, poe, draw or fbd"/>
         <FIELD NAME="preset" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="The exercise of filter_physlab in lab and poe mode"/>
         <FIELD NAME="tableweight" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="30" SEQUENCE="false" COMMENT="Percentage of the mark for the table of measurements in lab mode"/>
         <FIELD NAME="poechoices" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Explanations to choose from in poe mode, one per line, the correct ones start with *"/>
+        <FIELD NAME="forces" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Expected forces of a free-body diagram in fbd mode, one kind; angle; size per line"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

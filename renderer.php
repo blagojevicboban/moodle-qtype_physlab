@@ -46,6 +46,9 @@ class qtype_physlab_renderer extends qtype_renderer {
         if ($question->mode === qtype_physlab_question::POE) {
             return $this->poe_controls($qa, $options);
         }
+        if ($question->mode === qtype_physlab_question::DRAW || $question->mode === qtype_physlab_question::FBD) {
+            return $this->drawing_controls($qa, $options);
+        }
         $inputname = $qa->get_qt_field_name('answer');
         $attrs = [
             'type' => 'text',
@@ -129,6 +132,63 @@ class qtype_physlab_renderer extends qtype_renderer {
     }
 
     /**
+     * The drawing area of a draw or fbd question: the student draws in the browser and the drawing is kept as text in
+     * a hidden field.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return string
+     */
+    protected function drawing_controls(question_attempt $qa, question_display_options $options): string {
+        $question = $qa->get_question();
+        $response = $qa->get_last_qt_data();
+        $isdraw = $question->mode === qtype_physlab_question::DRAW;
+        $name = $qa->get_qt_field_name('drawing');
+        $text = is_string($response['drawing'] ?? null) ? $response['drawing'] : '';
+        $output = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
+
+        $config = ['id' => $name, 'mode' => $question->mode, 'readonly' => (bool)$options->readonly,
+            'strings' => ['hint' => get_string($isdraw ? 'draw_hint' : 'fbd_hint', 'qtype_physlab'),
+                'undo' => get_string('draw_undo', 'qtype_physlab'), 'clear' => get_string('draw_clear', 'qtype_physlab'),
+                'kind' => get_string('fbd_kind', 'qtype_physlab'), 'remove' => get_string('fbd_remove', 'qtype_physlab'),
+                'body' => get_string('fbd_body', 'qtype_physlab'), 'aria' => get_string('draw_aria', 'qtype_physlab'),
+                'text' => get_string('draw_text', 'qtype_physlab')]];
+        if ($isdraw) {
+            $curve = $question->expected_curve();
+            if ($curve === null) {
+                return $output . html_writer::div(get_string('error_draw_broken', 'qtype_physlab'), 'alert alert-danger');
+            }
+            [$xmin, $xmax, $xstep, $ymin, $ymax, $ystep] = \qtype_physlab\local\draw::axes($curve);
+            $values = $question->get_values();
+            $config['axes'] = compact('xmin', 'xmax', 'xstep', 'ymin', 'ymax', 'ystep');
+            $config['xlabel'] = \qtype_physlab\local\params::substitute((string)$question->graphxlabel, $values);
+            $config['ylabel'] = \qtype_physlab\local\params::substitute((string)$question->graphylabel, $values);
+        } else {
+            $expected = $question->expected_forces();
+            if ($expected === null) {
+                return $output . html_writer::div(get_string('error_fbd_broken', 'qtype_physlab'), 'alert alert-danger');
+            }
+            $config['scene'] = ['name' => $expected['scene'][0], 'angle' => $expected['scene'][1]];
+            $config['kinds'] = [];
+            foreach (\qtype_physlab\local\fbd::KINDS as $kind) {
+                $config['kinds'][] = ['id' => $kind, 'label' => get_string('force_' . $kind, 'qtype_physlab')];
+            }
+        }
+        $this->page->requires->js_call_amd('qtype_physlab/draw', 'init', [$config]);
+
+        $hidden = html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'id' => $name, 'value' => $text]);
+        $area = html_writer::div('', 'qtype-physlab-draw', ['id' => $name . '_area']);
+        $output .= html_writer::div($area . $hidden, 'ablock physlab-drawing');
+        if ($options->correctness && $text !== '') {
+            $output .= $this->feedback_image($question->grade_response($response)[0]);
+        }
+        if ($qa->get_state() == question_state::$invalid) {
+            $output .= html_writer::div($question->get_validation_error($response), 'validationerror');
+        }
+        return $output;
+    }
+
+    /**
      * Poe mode: the exercise (prediction and observation, without its explanation) and the explanations to choose
      * from.
      *
@@ -195,6 +255,14 @@ class qtype_physlab_renderer extends qtype_renderer {
     public function specific_feedback(question_attempt $qa): string {
         $question = $qa->get_question();
         $response = $qa->get_last_qt_data();
+        if ($question->mode === qtype_physlab_question::DRAW || $question->mode === qtype_physlab_question::FBD) {
+            if (!$question->is_complete_response($response)) {
+                return '';
+            }
+            $check = $question->drawing_check($response);
+            $key = $question->mode === qtype_physlab_question::DRAW ? 'draw_feedback' : 'fbd_feedback';
+            return html_writer::tag('p', get_string($key, 'qtype_physlab', (object)$check));
+        }
         if ($question->mode === qtype_physlab_question::POE || !isset($response['answer'])) {
             return '';
         }
@@ -232,6 +300,25 @@ class qtype_physlab_renderer extends qtype_renderer {
         if ($question->mode === qtype_physlab_question::LAB) {
             // The result of the valid measurements is in the specific feedback.
             return '';
+        }
+        if ($question->mode === qtype_physlab_question::DRAW) {
+            $curve = $question->expected_curve();
+            $values = $question->get_values();
+            return $curve === null ? '' : html_writer::tag('p', get_string('draw_correctis', 'qtype_physlab'))
+                . html_writer::div(\qtype_physlab\local\graph::svg(
+                    $curve,
+                    \qtype_physlab\local\params::substitute((string)$question->graphxlabel, $values),
+                    \qtype_physlab\local\params::substitute((string)$question->graphylabel, $values)
+                ), 'qtype-physlab-graphbox my-2');
+        }
+        if ($question->mode === qtype_physlab_question::FBD) {
+            $expected = $question->expected_forces();
+            if ($expected === null) {
+                return '';
+            }
+            $lines = array_map(fn($force) => get_string('force_' . $force[0], 'qtype_physlab') . ' ('
+                . \qtype_physlab\local\params::format($force[1], 0) . '°)', $expected['forces']);
+            return get_string('fbd_correctis', 'qtype_physlab', implode('; ', $lines));
         }
         $value = $question->expected_value();
         if ($value === null) {

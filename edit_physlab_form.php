@@ -23,6 +23,7 @@
  */
 
 use qtype_physlab\local\checker;
+use qtype_physlab\local\fbd;
 use qtype_physlab\local\graph;
 use qtype_physlab\local\labs;
 use qtype_physlab\local\params;
@@ -51,7 +52,7 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->addElement('header', 'modeheader', get_string('modeheader', 'qtype_physlab'));
         $mform->setExpanded('modeheader');
         $modes = [];
-        foreach (['numeric', 'lab', 'poe'] as $mode) {
+        foreach (['numeric', 'lab', 'poe', 'draw', 'fbd'] as $mode) {
             $modes[$mode] = get_string('mode_' . $mode, 'qtype_physlab');
         }
         $mform->addElement('select', 'mode', get_string('mode', 'qtype_physlab'), $modes);
@@ -59,7 +60,9 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->addHelpButton('mode', 'mode', 'qtype_physlab');
         $mform->addElement('selectgroups', 'preset', get_string('preset', 'qtype_physlab'), self::preset_options());
         $mform->addHelpButton('preset', 'preset', 'qtype_physlab');
-        $mform->hideIf('preset', 'mode', 'eq', 'numeric');
+        foreach (['numeric', 'draw', 'fbd'] as $hidden) {
+            $mform->hideIf('preset', 'mode', 'eq', $hidden);
+        }
         $weights = [];
         foreach (range(0, 100, 10) as $weight) {
             $weights[$weight] = $weight . '%';
@@ -72,6 +75,11 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->setType('poechoices', PARAM_RAW);
         $mform->addHelpButton('poechoices', 'poechoices', 'qtype_physlab');
         $mform->hideIf('poechoices', 'mode', 'neq', 'poe');
+        $mform->addElement('textarea', 'forces', get_string('forces', 'qtype_physlab'), ['rows' => 6, 'cols' => 60,
+            'class' => 'font-monospace']);
+        $mform->setType('forces', PARAM_RAW);
+        $mform->addHelpButton('forces', 'forces', 'qtype_physlab');
+        $mform->hideIf('forces', 'mode', 'neq', 'fbd');
 
         $mform->addElement('header', 'paramsheader', get_string('paramsheader', 'qtype_physlab'));
         $mform->setExpanded('paramsheader');
@@ -100,6 +108,7 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->setDefault('tolerance', '2%');
         $mform->addHelpButton('tolerance', 'tolerance', 'qtype_physlab');
         $mform->hideIf('tolerance', 'mode', 'eq', 'poe');
+        $mform->hideIf('tolerance', 'mode', 'eq', 'fbd');
         $fractions = [];
         foreach (['0', '0.25', '0.5', '0.75'] as $fraction) {
             $fractions[$fraction] = format_float((float)$fraction * 100, 0) . '%';
@@ -107,7 +116,9 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->addElement('select', 'unitfraction', get_string('unitfraction', 'qtype_physlab'), $fractions);
         $mform->setDefault('unitfraction', '0');
         $mform->addHelpButton('unitfraction', 'unitfraction', 'qtype_physlab');
-        $mform->hideIf('unitfraction', 'mode', 'eq', 'poe');
+        foreach (['poe', 'draw', 'fbd'] as $hidden) {
+            $mform->hideIf('unitfraction', 'mode', 'eq', $hidden);
+        }
 
         $mform->addElement('header', 'graphheader', get_string('graphheader', 'qtype_physlab'));
         $mform->addElement(
@@ -151,7 +162,7 @@ class qtype_physlab_edit_form extends question_edit_form {
         $question = parent::data_preprocessing($question);
         foreach (
             ['answer', 'unit', 'tolerance', 'params', 'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset',
-                'tableweight', 'poechoices'] as $field
+                'tableweight', 'poechoices', 'forces'] as $field
         ) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
@@ -198,6 +209,9 @@ class qtype_physlab_edit_form extends question_edit_form {
         } else if ($mode === 'poe' && !in_array($preset, self::POE_PRESETS, true)) {
             $errors['preset'] = get_string('error_preset_poe', 'qtype_physlab');
         }
+        if ($mode === 'draw' || $mode === 'fbd') {
+            return $errors + $this->validate_drawing($mode, $fromform, $samples);
+        }
         if ($mode === 'poe') {
             if (!poe::valid(poe::parse_choices((string)($fromform['poechoices'] ?? '')))) {
                 $errors['poechoices'] = get_string('error_poechoices', 'qtype_physlab');
@@ -237,6 +251,41 @@ class qtype_physlab_edit_form extends question_edit_form {
             if (!$ok) {
                 $errors['graphpoints'] = get_string('error_graphpoints', 'qtype_physlab', graph::MAX_POINTS);
             }
+        }
+        return $errors;
+    }
+
+    /**
+     * Check the expected graph or forces of a drawing question for the sample values of the parameters.
+     *
+     * @param string $mode draw or fbd
+     * @param array $fromform
+     * @param array $samples
+     * @return array errors by field
+     */
+    private function validate_drawing(string $mode, array $fromform, array $samples): array {
+        $errors = [];
+        if ($mode === 'draw') {
+            $formulas = graph::parse((string)($fromform['graphpoints'] ?? ''));
+            $ok = $formulas !== null && count($formulas) >= 2;
+            foreach ($ok ? $samples : [] as $values) {
+                $ok = $ok && graph::points($formulas, $values) !== null;
+            }
+            if (!$ok) {
+                $errors['graphpoints'] = get_string('error_graphpoints', 'qtype_physlab', graph::MAX_POINTS);
+            }
+            if (!checker::valid_tolerance((string)($fromform['tolerance'] ?? ''))) {
+                $errors['tolerance'] = get_string('error_tolerance', 'qtype_physlab');
+            }
+            return $errors;
+        }
+        $spec = fbd::parse_spec((string)($fromform['forces'] ?? ''));
+        $ok = $spec !== null;
+        foreach ($ok ? $samples : [] as $values) {
+            $ok = $ok && fbd::evaluate($spec, $values) !== null;
+        }
+        if (!$ok) {
+            $errors['forces'] = get_string('error_forces', 'qtype_physlab');
         }
         return $errors;
     }
