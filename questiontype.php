@@ -28,7 +28,8 @@ require_once($CFG->libdir . '/questionlib.php');
 require_once($CFG->dirroot . '/question/engine/lib.php');
 
 /**
- * The PhysLab question type: physics questions checked on the server. Version 0.1: one numeric answer with a unit.
+ * The PhysLab question type: physics questions checked on the server: a number with a unit, with per-student
+ * values and an optional graph to read from.
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
@@ -41,7 +42,8 @@ class qtype_physlab extends question_type {
      * @return array
      */
     public function extra_question_fields(): array {
-        return ['qtype_physlab_options', 'answer', 'unit', 'tolerance'];
+        return ['qtype_physlab_options', 'answer', 'unit', 'tolerance', 'unitfraction', 'params',
+            'graphpoints', 'graphxlabel', 'graphylabel'];
     }
 
     /**

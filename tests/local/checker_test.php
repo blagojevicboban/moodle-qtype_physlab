@@ -43,11 +43,15 @@ final class checker_test extends \basic_testcase {
             'kelvin for celsius' => ['298.15 K', '25', '°C', '', checker::CORRECT],
             'scientific notation' => ['1,6·10^-19 C', '1.6e-19', 'C', '1%', checker::CORRECT],
             'electronvolts for joules' => ['1 eV', '1.602176634e-19', 'J', '', checker::CORRECT],
-            'missing unit' => ['20', '20', 'm/s', '', checker::UNIT],
-            'wrong kind of unit' => ['20 m', '20', 'm/s', '', checker::UNIT],
+            'missing unit, right number' => ['20', '20', 'm/s', '', checker::NUMBER],
+            'wrong kind of unit, right number' => ['20 m', '20', 'm/s', '', checker::NUMBER],
+            'missing unit, wrong number' => ['25', '20', 'm/s', '', checker::UNIT],
+            'wrong kind of unit, wrong number' => ['25 m', '20', 'm/s', '', checker::UNIT],
+            'right number in celsius without the unit' => ['25', '25', '°C', '', checker::NUMBER],
             'pure number' => ['0.25', '0.25', '', '', checker::CORRECT],
             'not a number' => ['twenty', '20', 'm/s', '', checker::UNPARSED],
-            'unknown unit' => ['20 parsecs/fortnight', '20', 'm/s', '', checker::UNPARSED],
+            'unknown unit, right number' => ['20 parsecs/fortnight', '20', 'm/s', '', checker::NUMBER],
+            'unknown unit' => ['25 parsecs/fortnight', '20', 'm/s', '', checker::UNPARSED],
         ];
     }
 

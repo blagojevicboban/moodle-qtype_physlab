@@ -27,16 +27,19 @@ defined('MOODLE_INTERNAL') || die();
 require_once($CFG->dirroot . '/question/type/questionbase.php');
 
 use qtype_physlab\local\checker;
+use qtype_physlab\local\graph;
+use qtype_physlab\local\params;
 
 /**
- * A PhysLab question: the student answers with a number and a unit, the server converts and compares.
+ * A PhysLab question: the student answers with a number and a unit, the server converts and compares. Each attempt
+ * may get its own values ({m} in the text, a formula as the answer) and a graph to read from.
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_physlab_question extends question_graded_automatically {
-    /** @var string The expected number, in the unit of the question. */
+    /** @var string The expected number, or a formula of the parameters, in the unit of the question. */
     public $answer = '';
 
     /** @var string The unit of the question, empty for a pure number. */
@@ -45,8 +48,126 @@ class qtype_physlab_question extends question_graded_automatically {
     /** @var string Tolerance: absolute in the unit of the question, or relative with %. */
     public $tolerance = '';
 
+    /** @var string Definitions of the per-student parameters (see \qtype_physlab\local\params). */
+    public $params = '';
+
+    /** @var float Fraction for the right number with a missing or wrong unit. */
+    public $unitfraction = 0.0;
+
+    /** @var string Points of the graph to read from, one "x; y" per line; empty for no graph. */
+    public $graphpoints = '';
+
+    /** @var string Label of the x axis of the graph, for example "t (s)". */
+    public $graphxlabel = '';
+
+    /** @var string Label of the y axis of the graph, for example "v (m/s)". */
+    public $graphylabel = '';
+
+    /** @var int|null Seed of the attempt. */
+    protected $seed = null;
+
+    /** @var array|null Values of the parameters in this attempt, null when they cannot be computed. */
+    protected $values = [];
+
     /** @var int Largest response in bytes. */
     public const MAX_BYTES = 200;
+
+    /**
+     * Draw the seed of a new attempt.
+     *
+     * @param question_attempt_step $step
+     * @param int $variant
+     */
+    public function start_attempt(question_attempt_step $step, $variant) {
+        $seed = random_int(1, 2147483647);
+        $step->set_qt_var('_seed', $seed);
+        $this->personalise($seed);
+    }
+
+    /**
+     * Restore the values of an attempt from its seed.
+     *
+     * @param question_attempt_step $step
+     */
+    public function apply_attempt_state(question_attempt_step $step) {
+        $seed = $step->get_qt_var('_seed');
+        $this->personalise($seed === null ? 1 : (int)$seed);
+    }
+
+    /**
+     * Compute the values of the parameters for a seed.
+     *
+     * @param int $seed
+     */
+    public function personalise(int $seed): void {
+        $this->seed = $seed;
+        $this->values = params::values(params::parse($this->params)['defs'], $seed);
+    }
+
+    /**
+     * The values of the parameters in this attempt.
+     *
+     * @return array name => value (empty when the definitions fail)
+     */
+    public function get_values(): array {
+        return $this->values ?? [];
+    }
+
+    /**
+     * The expected value in the unit of the question, or null when the formula fails.
+     *
+     * @return float|null
+     */
+    public function expected_value(): ?float {
+        return params::evaluate($this->answer, $this->get_values());
+    }
+
+    /**
+     * The expected value as a number that units::parse_number reads back exactly enough.
+     *
+     * @return string
+     */
+    private function expected_text(): string {
+        $value = $this->expected_value();
+        return $value === null ? '' : sprintf('%.10G', $value);
+    }
+
+    /**
+     * The question text with the values of the attempt and the graph.
+     *
+     * @param question_attempt $qa
+     * @return string
+     */
+    public function format_questiontext($qa) {
+        $text = $this->format_text(
+            params::substitute($this->questiontext, $this->get_values()),
+            $this->questiontextformat,
+            $qa,
+            'question',
+            'questiontext',
+            $this->id
+        );
+        return html_writer::nonempty_tag('div', $text, ['class' => 'clearfix']) . $this->graph_html();
+    }
+
+    /**
+     * The graph to read from, drawn with the values of the attempt; empty when there is none.
+     *
+     * @return string
+     */
+    public function graph_html(): string {
+        $formulas = trim($this->graphpoints) === '' ? null : graph::parse($this->graphpoints);
+        $points = $formulas === null ? null : graph::points($formulas, $this->get_values());
+        if ($points === null) {
+            return '';
+        }
+        $svg = graph::svg(
+            $points,
+            params::substitute($this->graphxlabel, $this->get_values()),
+            params::substitute($this->graphylabel, $this->get_values())
+        );
+        return html_writer::div($svg, 'qtype-physlab-graphbox my-2');
+    }
 
     /**
      * Expected response variables.
@@ -117,17 +238,21 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return array
      */
     public function get_correct_response(): array {
-        return ['answer' => trim($this->answer . ' ' . $this->unit)];
+        return ['answer' => trim($this->expected_text() . ' ' . $this->unit)];
     }
 
     /**
-     * The result of the check: correct, wrong, unit or unparsed.
+     * The result of the check: correct, number (right number, unit missing or wrong), wrong, unit or unparsed.
      *
      * @param array $response
      * @return string
      */
     public function check(array $response): string {
-        return checker::check($this->response_text($response), $this->answer, $this->unit, $this->tolerance);
+        $expected = $this->expected_text();
+        if ($expected === '') {
+            return checker::UNPARSED;
+        }
+        return checker::check($this->response_text($response), $expected, $this->unit, $this->tolerance);
     }
 
     /**
@@ -137,7 +262,8 @@ class qtype_physlab_question extends question_graded_automatically {
      * @return array [fraction, question_state]
      */
     public function grade_response(array $response): array {
-        $fraction = $this->check($response) === checker::CORRECT ? 1.0 : 0.0;
+        $result = $this->check($response);
+        $fraction = $result === checker::CORRECT ? 1.0 : ($result === checker::NUMBER ? (float)$this->unitfraction : 0.0);
         return [$fraction, question_state::graded_state_for_fraction($fraction)];
     }
 }
