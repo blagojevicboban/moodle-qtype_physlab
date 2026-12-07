@@ -135,6 +135,111 @@ final class question_test extends \advanced_testcase {
     }
 
     /**
+     * A lab question: exercise I-5 (Ohm's law) with seed 7, which hides a resistor of 47 Ω.
+     *
+     * @return array [question, table text of the measured rows, their result in Ω]
+     */
+    private function make_lab_question(): array {
+        $question = $this->make_question();
+        $question->mode = 'lab';
+        $question->preset = 'lab-ohm';
+        $question->answer = '';
+        $question->unit = '';
+        $question->tableweight = 30;
+        $question->personalise(7);
+        $case = json_decode(file_get_contents(__DIR__ . '/fixtures/lab-vectors.json'), true)[1];
+        $this->assertSame([7, 47], [$case['seed'], $case['truth']['R']]);
+        $lines = ["U\tI"];
+        foreach ($case['rows'] as $row) {
+            $lines[] = $row['U'] . "\t" . $row['I'];
+        }
+        return [$question, implode("\n", $lines), $case['summary']['Rfit']];
+    }
+
+    /**
+     * Lab mode: the table counts for 30 %, the result (in any unit of resistance) for the rest.
+     */
+    public function test_lab_grading(): void {
+        [$question, $table, $result] = $this->make_lab_question();
+        $answer = sprintf('%.4F', $result) . ' Ω';
+        $this->assertSame('Ω', $question->answer_unit());
+        $this->assertSame(1.0, $question->grade_response(['answer' => $answer, 'table' => $table])[0]);
+        $kilo = sprintf('%.6F', $result / 1000) . ' kΩ';
+        $this->assertSame(1.0, $question->grade_response(['answer' => $kilo, 'table' => $table])[0]);
+        $this->assertSame(0.3, $question->grade_response(['answer' => '100 Ω', 'table' => $table])[0]);
+        // A made-up row: 8 of 9 rows are valid.
+        $made = $table . "\n5\t50";
+        $fraction = $question->grade_response(['answer' => $answer, 'table' => $made])[0];
+        $this->assertEqualsWithDelta(0.3 * 8 / 9 + 0.7, $fraction, 1e-6);
+        // Fewer rows than the exercise needs (6): the table counts for less.
+        $three = implode("\n", array_slice(explode("\n", $table), 0, 4));
+        $check = $question->lab_check(['table' => $three]);
+        $this->assertCount(3, $check['valid']);
+        $answer3 = sprintf('%.4F', $check['result']) . ' Ω';
+        $this->assertEqualsWithDelta(
+            0.3 * 0.5 + 0.7,
+            $question->grade_response(['answer' => $answer3, 'table' => $three])[0],
+            1e-6
+        );
+        // Another attempt hides another resistor: the same rows are not valid there.
+        $question->personalise(1);
+        $this->assertSame(0.0, $question->grade_response(['answer' => $answer, 'table' => $table])[0]);
+    }
+
+    /**
+     * Lab mode responses: the table must not be empty.
+     */
+    public function test_lab_responses(): void {
+        [$question, $table] = $this->make_lab_question();
+        $this->assertSame(['answer' => PARAM_RAW_TRIMMED, 'table' => PARAM_RAW], $question->get_expected_data());
+        $this->assertFalse($question->is_complete_response(['answer' => '47 Ω', 'table' => '']));
+        $this->assertSame(
+            get_string('lab_measurefirst', 'qtype_physlab'),
+            $question->get_validation_error(['answer' => '47 Ω'])
+        );
+        $this->assertTrue($question->is_complete_response(['answer' => '47 Ω', 'table' => $table]));
+        $this->assertFalse($question->is_same_response(['answer' => '47 Ω', 'table' => $table], ['answer' => '47 Ω']));
+        $this->assertNull($question->get_correct_response());
+        $this->assertStringContainsString('47 Ω', $question->summarise_response(['answer' => '47 Ω', 'table' => $table]));
+    }
+
+    /**
+     * Poe mode: only the explanation is graded; a prediction and an observation are needed first.
+     */
+    public function test_poe(): void {
+        $question = $this->make_question();
+        $question->mode = 'poe';
+        $question->preset = 'loop-the-loop';
+        $question->poechoices = "*At the top v² = g R.\n\nThe top of the loop is 2 R high.\n*Energy: h = 2.5 R.";
+        $this->assertCount(3, $question->poe_choices());
+        $this->assertSame(
+            ['prediction' => PARAM_INT, 'observed' => PARAM_INT, 'choice' => PARAM_INT],
+            $question->get_expected_data()
+        );
+        $this->assertFalse($question->is_complete_response(['choice' => 1]));
+        $this->assertSame(get_string('poe_runfirst', 'qtype_physlab'), $question->get_validation_error(['choice' => 1]));
+        $this->assertFalse($question->is_complete_response(['prediction' => 2, 'observed' => 1]));
+        $this->assertSame(
+            get_string('poe_choose', 'qtype_physlab'),
+            $question->get_validation_error(['prediction' => 2, 'observed' => 1])
+        );
+        $this->assertFalse($question->is_complete_response(['prediction' => 2, 'observed' => 1, 'choice' => 4]));
+        $this->assertTrue($question->is_complete_response(['prediction' => 2, 'observed' => 1, 'choice' => 2]));
+        $this->assertSame(1.0, $question->grade_response(['prediction' => 1, 'observed' => 1, 'choice' => 1])[0]);
+        $this->assertSame(0.0, $question->grade_response(['prediction' => 2, 'observed' => 1, 'choice' => 2])[0]);
+        $this->assertSame(1.0, $question->grade_response(['prediction' => 2, 'observed' => 1, 'choice' => 3])[0]);
+        $this->assertSame(['prediction' => 1, 'observed' => 1, 'choice' => 1], $question->get_correct_response());
+        $this->assertFalse($question->is_same_response(
+            ['prediction' => 1, 'observed' => 1, 'choice' => 1],
+            ['prediction' => 2, 'observed' => 1, 'choice' => 1]
+        ));
+        $this->assertStringContainsString(
+            '2.5 R',
+            $question->summarise_response(['prediction' => 2, 'observed' => 1, 'choice' => 3])
+        );
+    }
+
+    /**
      * Units are printed with superscripts and a middle dot.
      */
     public function test_pretty_unit(): void {

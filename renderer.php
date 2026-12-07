@@ -22,8 +22,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_physlab\local\labs;
+
 /**
- * Renders a PhysLab question: the question text (with an embedded exercise, if any) and the answer field.
+ * Renders a PhysLab question: the question text (with an embedded exercise, if any) and the answer field; in lab
+ * and poe mode the exercise of the question with its table of measurements or its explanations.
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
@@ -40,6 +43,9 @@ class qtype_physlab_renderer extends qtype_renderer {
     public function formulation_and_controls(question_attempt $qa, question_display_options $options): string {
         $question = $qa->get_question();
         $response = $qa->get_last_qt_data();
+        if ($question->mode === qtype_physlab_question::POE) {
+            return $this->poe_controls($qa, $options);
+        }
         $inputname = $qa->get_qt_field_name('answer');
         $attrs = [
             'type' => 'text',
@@ -55,13 +61,124 @@ class qtype_physlab_renderer extends qtype_renderer {
             $attrs['readonly'] = 'readonly';
         }
         $output = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
-        $field = html_writer::tag('label', get_string('answerwithunit', 'qtype_physlab'), ['for' => $inputname, 'class' => 'me-2']);
+        $label = get_string('answerwithunit', 'qtype_physlab');
+        if ($question->mode === qtype_physlab_question::LAB) {
+            $output .= $this->lab_table($qa, $options);
+            $label = get_string('labresult_' . $question->preset, 'qtype_physlab');
+        }
+        $field = html_writer::tag('label', $label, ['for' => $inputname, 'class' => 'me-2']);
         $field .= html_writer::empty_tag('input', $attrs);
         if ($options->correctness && isset($response['answer'])) {
             $fraction = $question->grade_response($response)[0];
             $field .= ' ' . $this->feedback_image($fraction);
         }
         $output .= html_writer::div($field, 'ablock physlab-answer');
+        if ($qa->get_state() == question_state::$invalid) {
+            $output .= html_writer::div($question->get_validation_error($response), 'validationerror');
+        }
+        return $output;
+    }
+
+    /**
+     * The exercise of the question: filter_physlab draws it in the element, with the seed of the attempt; the
+     * events of the workspace fill the fields of the response (qtype_physlab/embed).
+     *
+     * @param question_attempt $qa
+     * @param array $data more data attributes
+     * @param array $fields response field => element id, and columns of the table
+     * @return string
+     */
+    protected function embed(question_attempt $qa, array $data, array $fields): string {
+        $question = $qa->get_question();
+        $id = $qa->get_qt_field_name('physlab');
+        $attrs = ['id' => $id, 'class' => 'qtype-physlab-embed my-2', 'data-physlab' => '',
+            'data-preset' => $question->preset, 'data-seed' => $question->get_seed()];
+        foreach ($data as $name => $value) {
+            $attrs['data-' . $name] = $value;
+        }
+        $this->page->requires->js_call_amd('filter_physlab/viewer', 'init');
+        $this->page->requires->js_call_amd('qtype_physlab/embed', 'init', [$id, $fields]);
+        return html_writer::div('', '', $attrs);
+    }
+
+    /**
+     * Lab mode: the exercise and its table of measurements, which the workspace fills and a copied table may be
+     * pasted into.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return string
+     */
+    protected function lab_table(question_attempt $qa, question_display_options $options): string {
+        $question = $qa->get_question();
+        $response = $qa->get_last_qt_data();
+        $rows = $question->table_rows($response);
+        $name = $qa->get_qt_field_name('table');
+        $columns = labs::columns($question->preset);
+        $output = $this->embed($qa, ['rows' => json_encode($rows)], ['table' => $name, 'columns' => $columns]);
+        $attrs = ['name' => $name, 'id' => $name, 'rows' => 6, 'class' => 'form-control font-monospace',
+            'spellcheck' => 'false'];
+        if ($options->readonly) {
+            $attrs['readonly'] = 'readonly';
+        }
+        $text = is_string($response['table'] ?? null) ? $response['table'] : '';
+        $box = html_writer::tag('label', get_string('lab_table', 'qtype_physlab'), ['for' => $name]);
+        $box .= html_writer::tag('textarea', s($text), $attrs);
+        $summary = html_writer::tag('summary', get_string('lab_tablesummary', 'qtype_physlab', count($rows)));
+        return $output . html_writer::tag('details', $summary . $box, ['class' => 'qtype-physlab-table mb-2']);
+    }
+
+    /**
+     * Poe mode: the exercise (prediction and observation, without its explanation) and the explanations to choose
+     * from.
+     *
+     * @param question_attempt $qa
+     * @param question_display_options $options
+     * @return string
+     */
+    protected function poe_controls(question_attempt $qa, question_display_options $options): string {
+        $question = $qa->get_question();
+        $response = $qa->get_last_qt_data();
+        $output = html_writer::tag('div', $question->format_questiontext($qa), ['class' => 'qtext']);
+        $fields = [];
+        $hidden = '';
+        foreach (['prediction', 'observed'] as $field) {
+            $name = $qa->get_qt_field_name($field);
+            $fields[$field] = $name;
+            $hidden .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => $name, 'id' => $name,
+                'value' => (int)($response[$field] ?? 0) ?: '']);
+        }
+        $data = ['explain' => '0'];
+        if ((int)($response['prediction'] ?? 0) >= 1) {
+            $data['prediction'] = (int)$response['prediction'];
+        }
+        $output .= $this->embed($qa, $data, $fields) . $hidden;
+
+        $name = $qa->get_qt_field_name('choice');
+        $chosen = (int)($response['choice'] ?? 0);
+        $radios = '';
+        foreach ($question->poe_choices() as $i => $choice) {
+            $id = $name . '_' . ($i + 1);
+            $attrs = ['type' => 'radio', 'name' => $name, 'id' => $id, 'value' => $i + 1, 'class' => 'form-check-input'];
+            if ($chosen === $i + 1) {
+                $attrs['checked'] = 'checked';
+            }
+            if ($options->readonly) {
+                $attrs['disabled'] = 'disabled';
+            }
+            $text = $question->format_text($choice['text'], FORMAT_PLAIN, $qa, 'question', 'questiontext', $question->id);
+            $line = html_writer::empty_tag('input', $attrs) . html_writer::tag(
+                'label',
+                $text,
+                ['for' => $id, 'class' => 'form-check-label']
+            );
+            if ($options->correctness && $chosen === $i + 1) {
+                $line .= ' ' . $this->feedback_image($choice['correct'] ? 1 : 0);
+            }
+            $radios .= html_writer::div($line, 'form-check');
+        }
+        $prompt = html_writer::tag('legend', get_string('poe_explain', 'qtype_physlab'), ['class' => 'prompt h6']);
+        $output .= html_writer::tag('fieldset', $prompt . $radios, ['class' => 'ablock physlab-poe']);
         if ($qa->get_state() == question_state::$invalid) {
             $output .= html_writer::div($question->get_validation_error($response), 'validationerror');
         }
@@ -76,15 +193,27 @@ class qtype_physlab_renderer extends qtype_renderer {
      * @return string
      */
     public function specific_feedback(question_attempt $qa): string {
+        $question = $qa->get_question();
         $response = $qa->get_last_qt_data();
-        if (!isset($response['answer'])) {
+        if ($question->mode === qtype_physlab_question::POE || !isset($response['answer'])) {
             return '';
         }
-        $result = $qa->get_question()->check($response);
-        if (!in_array($result, ['number', 'unit', 'unparsed'], true)) {
-            return '';
+        $feedback = '';
+        if ($question->mode === qtype_physlab_question::LAB) {
+            $lab = $question->lab_check($response);
+            $feedback .= html_writer::tag('p', get_string('lab_valid', 'qtype_physlab', ['valid' => count($lab['valid']),
+                'total' => count($lab['rows']), 'min' => labs::LABS[$question->preset]['minrows']]));
+            if ($lab['result'] !== null) {
+                $result = trim(\qtype_physlab\local\params::format($lab['result'], null) . ' '
+                    . self::pretty_unit($question->answer_unit()));
+                $feedback .= html_writer::tag('p', get_string('lab_result', 'qtype_physlab', s($result)));
+            }
         }
-        return get_string('feedback_' . $result, 'qtype_physlab');
+        $result = $question->check($response);
+        if (in_array($result, ['number', 'unit', 'unparsed'], true)) {
+            $feedback .= html_writer::tag('p', get_string('feedback_' . $result, 'qtype_physlab'));
+        }
+        return $feedback;
     }
 
     /**
@@ -95,6 +224,15 @@ class qtype_physlab_renderer extends qtype_renderer {
      */
     public function correct_response(question_attempt $qa): string {
         $question = $qa->get_question();
+        if ($question->mode === qtype_physlab_question::POE) {
+            $right = array_filter($question->poe_choices(), fn($choice) => $choice['correct']);
+            $texts = array_map(fn($choice) => s($choice['text']), $right);
+            return get_string('poe_correctis', 'qtype_physlab', implode('; ', $texts));
+        }
+        if ($question->mode === qtype_physlab_question::LAB) {
+            // The result of the valid measurements is in the specific feedback.
+            return '';
+        }
         $value = $question->expected_value();
         if ($value === null) {
             return '';

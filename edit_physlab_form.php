@@ -24,7 +24,9 @@
 
 use qtype_physlab\local\checker;
 use qtype_physlab\local\graph;
+use qtype_physlab\local\labs;
 use qtype_physlab\local\params;
+use qtype_physlab\local\poe;
 
 /**
  * PhysLab question editing form: an exercise can go into the question text (the PhysLab button of the editor); each
@@ -35,12 +37,41 @@ use qtype_physlab\local\params;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class qtype_physlab_edit_form extends question_edit_form {
+    /** @var string[] The exercises of filter_physlab with a predict-observe-explain step. */
+    public const POE_PRESETS = ['newton-second', 'newton-third', 'weightlessness', 'loop-the-loop', 'newton-tube',
+        'archimedes', 'thermal-expansion', 'water-anomaly', 'faraday-cage'];
+
     /**
      * Add the PhysLab fields.
      *
      * @param MoodleQuickForm $mform
      */
     protected function definition_inner($mform) {
+        $mform->addElement('header', 'modeheader', get_string('modeheader', 'qtype_physlab'));
+        $mform->setExpanded('modeheader');
+        $modes = [];
+        foreach (['numeric', 'lab', 'poe'] as $mode) {
+            $modes[$mode] = get_string('mode_' . $mode, 'qtype_physlab');
+        }
+        $mform->addElement('select', 'mode', get_string('mode', 'qtype_physlab'), $modes);
+        $mform->setDefault('mode', 'numeric');
+        $mform->addHelpButton('mode', 'mode', 'qtype_physlab');
+        $mform->addElement('selectgroups', 'preset', get_string('preset', 'qtype_physlab'), self::preset_options());
+        $mform->addHelpButton('preset', 'preset', 'qtype_physlab');
+        $mform->hideIf('preset', 'mode', 'eq', 'numeric');
+        $weights = [];
+        foreach (range(0, 100, 10) as $weight) {
+            $weights[$weight] = $weight . '%';
+        }
+        $mform->addElement('select', 'tableweight', get_string('tableweight', 'qtype_physlab'), $weights);
+        $mform->setDefault('tableweight', 30);
+        $mform->addHelpButton('tableweight', 'tableweight', 'qtype_physlab');
+        $mform->hideIf('tableweight', 'mode', 'neq', 'lab');
+        $mform->addElement('textarea', 'poechoices', get_string('poechoices', 'qtype_physlab'), ['rows' => 5, 'cols' => 60]);
+        $mform->setType('poechoices', PARAM_RAW);
+        $mform->addHelpButton('poechoices', 'poechoices', 'qtype_physlab');
+        $mform->hideIf('poechoices', 'mode', 'neq', 'poe');
+
         $mform->addElement('header', 'paramsheader', get_string('paramsheader', 'qtype_physlab'));
         $mform->setExpanded('paramsheader');
         $mform->addElement(
@@ -56,16 +87,18 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->setExpanded('physlabheader');
         $mform->addElement('text', 'answer', get_string('answer', 'qtype_physlab'), ['size' => 50]);
         $mform->setType('answer', PARAM_RAW_TRIMMED);
-        $mform->addRule('answer', null, 'required', null, 'client');
+        $mform->hideIf('answer', 'mode', 'neq', 'numeric');
         $mform->addRule('answer', get_string('maximumchars', '', 255), 'maxlength', 255, 'server');
         $mform->addHelpButton('answer', 'answer', 'qtype_physlab');
         $mform->addElement('text', 'unit', get_string('unit', 'qtype_physlab'), ['size' => 12]);
         $mform->setType('unit', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('unit', 'unit', 'qtype_physlab');
+        $mform->hideIf('unit', 'mode', 'neq', 'numeric');
         $mform->addElement('text', 'tolerance', get_string('tolerance', 'qtype_physlab'), ['size' => 8]);
         $mform->setType('tolerance', PARAM_RAW_TRIMMED);
         $mform->setDefault('tolerance', '2%');
         $mform->addHelpButton('tolerance', 'tolerance', 'qtype_physlab');
+        $mform->hideIf('tolerance', 'mode', 'eq', 'poe');
         $fractions = [];
         foreach (['0', '0.25', '0.5', '0.75'] as $fraction) {
             $fractions[$fraction] = format_float((float)$fraction * 100, 0) . '%';
@@ -73,6 +106,7 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->addElement('select', 'unitfraction', get_string('unitfraction', 'qtype_physlab'), $fractions);
         $mform->setDefault('unitfraction', '0');
         $mform->addHelpButton('unitfraction', 'unitfraction', 'qtype_physlab');
+        $mform->hideIf('unitfraction', 'mode', 'eq', 'poe');
 
         $mform->addElement('header', 'graphheader', get_string('graphheader', 'qtype_physlab'));
         $mform->addElement(
@@ -93,6 +127,20 @@ class qtype_physlab_edit_form extends question_edit_form {
     }
 
     /**
+     * The exercises to choose from, by mode, with their titles from filter_physlab.
+     *
+     * @return array[] group => [id => title]
+     */
+    public static function preset_options(): array {
+        $title = fn($id) => get_string('preset_' . $id . '_title', 'filter_physlab');
+        $groups = [get_string('preset_none', 'qtype_physlab') => ['' => get_string('choosedots')]];
+        foreach (['lab' => array_keys(labs::LABS), 'poe' => self::POE_PRESETS] as $mode => $ids) {
+            $groups[get_string('mode_' . $mode, 'qtype_physlab')] = array_combine($ids, array_map($title, $ids));
+        }
+        return $groups;
+    }
+
+    /**
      * Fill the fields from the stored options.
      *
      * @param stdClass $question
@@ -100,7 +148,10 @@ class qtype_physlab_edit_form extends question_edit_form {
      */
     protected function data_preprocessing($question) {
         $question = parent::data_preprocessing($question);
-        foreach (['answer', 'unit', 'tolerance', 'params', 'graphpoints', 'graphxlabel', 'graphylabel'] as $field) {
+        foreach (
+            ['answer', 'unit', 'tolerance', 'params', 'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset',
+                'tableweight', 'poechoices'] as $field
+        ) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
             }
@@ -139,15 +190,40 @@ class qtype_physlab_edit_form extends question_edit_form {
             $errors['questiontext'] = get_string('error_placeholder', 'qtype_physlab', $list);
         }
 
-        $answer = (string)($fromform['answer'] ?? '');
-        $unit = (string)($fromform['unit'] ?? '');
-        if (\qtype_physlab\local\units::parse_unit($unit) === null) {
-            $errors['unit'] = get_string('error_unit', 'qtype_physlab');
-        } else if (params::is_number($answer) ? !checker::valid_answer($answer, $unit) : !self::evaluates($answer, $samples)) {
-            $errors['answer'] = get_string('error_answer', 'qtype_physlab');
+        $mode = (string)($fromform['mode'] ?? 'numeric');
+        $preset = (string)($fromform['preset'] ?? '');
+        if ($mode === 'lab' && !labs::is_lab($preset)) {
+            $errors['preset'] = get_string('error_preset_lab', 'qtype_physlab');
+        } else if ($mode === 'poe' && !in_array($preset, self::POE_PRESETS, true)) {
+            $errors['preset'] = get_string('error_preset_poe', 'qtype_physlab');
         }
-        if (!checker::valid_tolerance((string)($fromform['tolerance'] ?? ''))) {
+        if ($mode === 'poe') {
+            if (!poe::valid(poe::parse_choices((string)($fromform['poechoices'] ?? '')))) {
+                $errors['poechoices'] = get_string('error_poechoices', 'qtype_physlab');
+            }
+            return $errors;
+        }
+
+        $unit = $mode === 'lab' ? (labs::LABS[$preset]['unit'] ?? '') : (string)($fromform['unit'] ?? '');
+        $tolerance = (string)($fromform['tolerance'] ?? '');
+        if ($mode === 'numeric') {
+            $answer = (string)($fromform['answer'] ?? '');
+            if (\qtype_physlab\local\units::parse_unit($unit) === null) {
+                $errors['unit'] = get_string('error_unit', 'qtype_physlab');
+            } else if (trim($answer) === '') {
+                $errors['answer'] = get_string('required');
+            } else if (
+                params::is_number($answer) ? !checker::valid_answer($answer, $unit)
+                    : !self::evaluates($answer, $samples)
+            ) {
+                $errors['answer'] = get_string('error_answer', 'qtype_physlab');
+            }
+        }
+        if (!checker::valid_tolerance($tolerance)) {
             $errors['tolerance'] = get_string('error_tolerance', 'qtype_physlab');
+        } else if (str_ends_with(trim($tolerance), '%') && (\qtype_physlab\local\units::parse_unit($unit)['offset'] ?? 0)) {
+            // A percentage of a temperature in kelvin would be far too wide.
+            $errors['tolerance'] = get_string('error_tolerance_offset', 'qtype_physlab');
         }
 
         $points = (string)($fromform['graphpoints'] ?? '');

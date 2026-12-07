@@ -52,5 +52,22 @@ function xmldb_qtype_physlab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120701, 'qtype', 'physlab');
     }
 
+    if ($oldversion < 2026120702) {
+        // Lab and poe modes: the exercise, the weight of the table of measurements, the explanations to choose from.
+        $table = new xmldb_table('qtype_physlab_options');
+        $fields = [
+            new xmldb_field('mode', XMLDB_TYPE_CHAR, '10', null, XMLDB_NOTNULL, null, 'numeric', 'graphylabel'),
+            new xmldb_field('preset', XMLDB_TYPE_CHAR, '64', null, null, null, null, 'mode'),
+            new xmldb_field('tableweight', XMLDB_TYPE_INTEGER, '3', null, XMLDB_NOTNULL, null, '30', 'preset'),
+            new xmldb_field('poechoices', XMLDB_TYPE_TEXT, null, null, null, null, null, 'tableweight'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026120702, 'qtype', 'physlab');
+    }
+
     return true;
 }

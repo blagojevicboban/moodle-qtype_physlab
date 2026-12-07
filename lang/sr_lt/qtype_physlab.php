@@ -29,7 +29,11 @@ $string['correctansweris'] = 'Tačan odgovor je: {$a}';
 $string['error_answer'] = 'Upiši samo broj (9.81 ili 1.6e-19) ili formulu parametara koja daje broj za sve njihove vrednosti; jedinica ide u svoje polje.';
 $string['error_graphpoints'] = 'Upiši po jednu tačku u redu kao "x; y" (brojevi ili formule parametara), najmanje 2 i najviše {$a} tačaka, a x ne sme da opada.';
 $string['error_placeholder'] = 'Ove oznake ne imenuju nijedan parametar: {$a}.';
+$string['error_poechoices'] = 'Upiši najmanje dva objašnjenja, jedno po redu, i označi tačna sa *.';
+$string['error_preset_lab'] = 'Izaberi jednu od laboratorijskih vežbi.';
+$string['error_preset_poe'] = 'Izaberi vežbu sa predviđanjem.';
 $string['error_tolerance'] = 'Upiši toleranciju kao broj (u jedinici pitanja) ili kao procenat, na primer 0.1 ili 2%.';
+$string['error_tolerance_offset'] = 'Za temperaturu u °C koristi apsolutnu toleranciju, na primer 0.3.';
 $string['error_unit'] = 'Ova jedinica nije poznata. Koristi SI oznake kao m/s, m/s^2, kJ/(kg*K), °C ili kWh.';
 $string['feedback_number'] = 'Broj je tačan, ali jedinica nedostaje ili nije dobra.';
 $string['feedback_unit'] = 'Proveri jedinicu: tvoj odgovor meri nešto drugo ili jedinica nedostaje.';
@@ -47,6 +51,27 @@ x i y mogu biti formule parametara. Grafik se crta na serveru sa vrednostima pok
 $string['graphxlabel'] = 'Natpis ose x';
 $string['graphxlabel_help'] = 'Naziv i jedinica svake ose, na primer "t (s)" i "v (m/s)". Mogu se koristiti oznake kao {m}.';
 $string['graphylabel'] = 'Natpis ose y';
+$string['lab_measurefirst'] = 'Prvo meri: tabela merenja je prazna.';
+$string['lab_result'] = 'Rezultat tvojih ispravnih merenja: {$a}.';
+$string['lab_summary'] = 'Merenja: {$a->rows}; rezultat: {$a->answer}';
+$string['lab_table'] = 'Vežba popunjava tabelu dok meriš; možeš i da nalepiš tabelu kopiranu iz nje.';
+$string['lab_tablesummary'] = 'Tabela merenja (redova: {$a})';
+$string['lab_valid'] = 'Ispravna merenja: {$a->valid} od {$a->total} (vežba traži najmanje {$a->min}).';
+$string['labresult_lab-energy-pendulum'] = 'Tvoj rezultat: srednja vrednost Ek / Ep =';
+$string['labresult_lab-mixing-water'] = 'Tvoj rezultat: srednja vrednost Tmix − Tcalc =';
+$string['labresult_lab-ohm'] = 'Tvoj rezultat: R =';
+$string['labresult_lab-reaction-time'] = 'Tvoj rezultat: srednje vreme reakcije =';
+$string['labresult_lab-salt-freezing'] = 'Tvoj rezultat: nagib T u zavisnosti od soli, u °C·kg/g =';
+$string['mode'] = 'Vrsta';
+$string['mode_help'] = 'Broj sa jedinicom: odgovor je broj sa jedinicom, proverava se na serveru.
+
+Laboratorijska vežba: učenik u pitanju radi jednu od laboratorijskih vežbi PhysLab-a. Svaki red tabele merenja proverava se prema skrivenim vrednostima pokušaja (na primer nepoznatom otporniku) i tačnosti instrumenata; rezultat mora da se slaže sa ispravnim redovima.
+
+Predvidi, posmatraj, objasni: učenik u vežbi zaključa predviđanje, pokrene je i zatim bira objašnjenje. Ocenjuje se samo objašnjenje; predviđanje se čuva uz odgovor.';
+$string['mode_lab'] = 'Laboratorijska vežba';
+$string['mode_numeric'] = 'Broj sa jedinicom';
+$string['mode_poe'] = 'Predvidi, posmatraj, objasni';
+$string['modeheader'] = 'Vrsta pitanja';
 $string['params'] = 'Parametri';
 $string['params_formula'] = 'Red {$a}: formula ne može da se pročita.';
 $string['params_help'] = 'Svaki pokušaj dobija svoje vrednosti. Jedna definicija po redu:
@@ -66,12 +91,29 @@ $string['paramsheader'] = 'Vrednosti po učeniku';
 $string['physlabheader'] = 'Odgovor';
 $string['pleaseenteranswer'] = 'Upiši odgovor.';
 $string['pluginname'] = 'PhysLab';
-$string['pluginname_help'] = 'Učenik odgovara brojem i jedinicom. Prihvata se svaka jedinica iste vrste i pretvara se na serveru: 72 km/h je isto što i 20 m/s. Svaki pokušaj može da dobije svoje vrednosti parametara i grafik za čitanje. PhysLab vežba može da se ubaci u tekst pitanja PhysLab dugmetom u editoru.';
+$string['pluginname_help'] = 'Pitanje iz fizike koje se proverava na serveru. Broj sa jedinicom: prihvata se svaka jedinica iste vrste i pretvara se, 72 km/h je isto što i 20 m/s; svaki pokušaj može da dobije svoje vrednosti i grafik za čitanje. Laboratorijska vežba: učenik meri u vežbi PhysLab-a; proveravaju se merenja i rezultat. Predvidi, posmatraj, objasni: učenik predviđa i posmatra u vežbi i bira objašnjenje.';
 $string['pluginname_link'] = 'question/type/physlab';
 $string['pluginnameadding'] = 'Dodavanje PhysLab pitanja';
 $string['pluginnameediting'] = 'Uređivanje PhysLab pitanja';
-$string['pluginnamesummary'] = 'Pitanje iz fizike na koje se odgovara brojem i jedinicom, sa sopstvenim vrednostima za svakog učenika i grafikom za čitanje po izboru; pretvara se i proverava na serveru.';
+$string['pluginnamesummary'] = 'Pitanje iz fizike koje se proverava na serveru: broj sa jedinicom (sa sopstvenim vrednostima za svakog učenika i grafikom za čitanje), laboratorijska vežba sa merenjima, ili predvidi, posmatraj, objasni.';
+$string['poe_choose'] = 'Izaberi objašnjenje.';
+$string['poe_correctis'] = 'Tačno objašnjenje: {$a}';
+$string['poe_explain'] = 'Objasni šta si posmatrao: koje objašnjenje je tačno?';
+$string['poe_runfirst'] = 'Prvo u vežbi zaključaj predviđanje i pokreni eksperiment.';
+$string['poe_summary'] = 'Predviđanje {$a->prediction}; objašnjenje: {$a->choice}';
+$string['poechoices'] = 'Objašnjenja';
+$string['poechoices_help'] = 'Jedno objašnjenje po redu; tačna počinju sa *, na primer:
+
+    *Na vrhu samo težina drži kolica na krugu, pa je tamo v² = g R.
+    Kolica treba da stignu do vrha petlje, pa je 2 R dovoljno.
+
+Vežba u pitanju ne prikazuje svoje objašnjenje.';
+$string['preset'] = 'Vežba';
+$string['preset_help'] = 'Vežba PhysLab-a prikazana ispod teksta pitanja, sa semenom pokušaja: svaki učenik dobija svoje skrivene vrednosti i šum merenja.';
+$string['preset_none'] = 'Nijedna';
 $string['privacy:metadata'] = 'PhysLab tip pitanja ne čuva lične podatke osim onih koje čuva sistem pitanja.';
+$string['tableweight'] = 'Deo ocene za tabelu merenja';
+$string['tableweight_help'] = 'Deo ocene za merenja: udeo ispravnih redova, manje kada ima manje redova nego što vežba traži (na primer 6 za Omov zakon). Ostatak ocene je za rezultat. Tolerancija rezultata je pod Odgovor.';
 $string['tolerance'] = 'Tolerancija';
 $string['tolerance_help'] = 'Koliko odgovor sme da odstupa od tačnog: broj u jedinici pitanja (0.1) ili procenat tačnog odgovora (2%). Prazno znači tačno, do greške zaokruživanja.';
 $string['unit'] = 'Jedinica';

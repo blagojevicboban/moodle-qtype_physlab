@@ -29,7 +29,11 @@ $string['correctansweris'] = 'The correct answer is: {$a}';
 $string['error_answer'] = 'Write the answer as a number only (9.81 or 1.6e-19) or as a formula of the parameters that gives a number for all their values; the unit goes in its own field.';
 $string['error_graphpoints'] = 'Write one point per line as "x; y" (numbers or formulas of the parameters), at least 2 and at most {$a} points, with x never going backwards.';
 $string['error_placeholder'] = 'These placeholders name no parameter: {$a}.';
+$string['error_poechoices'] = 'Write at least two explanations, one per line, and mark the correct ones with *.';
+$string['error_preset_lab'] = 'Choose one of the laboratory exercises.';
+$string['error_preset_poe'] = 'Choose an exercise with a prediction.';
 $string['error_tolerance'] = 'Write the tolerance as a number (in the unit of the question) or as a percentage, for example 0.1 or 2%.';
+$string['error_tolerance_offset'] = 'For a temperature in °C use an absolute tolerance, for example 0.3.';
 $string['error_unit'] = 'This unit is not known. Use SI symbols such as m/s, m/s^2, kJ/(kg*K), °C or kWh.';
 $string['feedback_number'] = 'The number is right, but the unit is missing or wrong.';
 $string['feedback_unit'] = 'Check the unit: your answer measures something else, or the unit is missing.';
@@ -47,6 +51,27 @@ x and y may be formulas of the parameters. The graph is drawn on the server with
 $string['graphxlabel'] = 'Label of the x axis';
 $string['graphxlabel_help'] = 'The name and unit of each axis, for example "t (s)" and "v (m/s)". Placeholders such as {m} may be used.';
 $string['graphylabel'] = 'Label of the y axis';
+$string['lab_measurefirst'] = 'Measure first: the table of measurements is empty.';
+$string['lab_result'] = 'The result of your valid measurements: {$a}.';
+$string['lab_summary'] = '{$a->rows} measurements; result: {$a->answer}';
+$string['lab_table'] = 'The exercise fills in the table as you measure; you may also paste a table copied from it.';
+$string['lab_tablesummary'] = 'Table of measurements ({$a} rows)';
+$string['lab_valid'] = 'Valid measurements: {$a->valid} of {$a->total} (the exercise needs at least {$a->min}).';
+$string['labresult_lab-energy-pendulum'] = 'Your result: mean of Ek / Ep =';
+$string['labresult_lab-mixing-water'] = 'Your result: mean of Tmix − Tcalc =';
+$string['labresult_lab-ohm'] = 'Your result: R =';
+$string['labresult_lab-reaction-time'] = 'Your result: mean reaction time =';
+$string['labresult_lab-salt-freezing'] = 'Your result: slope of T against the salt, in °C·kg/g =';
+$string['mode'] = 'Kind';
+$string['mode_help'] = 'Number with a unit: the answer is a number with a unit, checked on the server.
+
+Laboratory exercise: the student does one of the laboratory exercises of PhysLab in the question. Each row of the table of measurements is checked against the hidden values of the attempt (for example the unknown resistor) and the accuracy of the instruments; the result must agree with the valid rows.
+
+Predict, observe, explain: the student locks a prediction in the exercise, runs it, and then chooses the explanation. Only the explanation is graded; the prediction is kept with the response.';
+$string['mode_lab'] = 'Laboratory exercise';
+$string['mode_numeric'] = 'Number with a unit';
+$string['mode_poe'] = 'Predict, observe, explain';
+$string['modeheader'] = 'Kind of question';
 $string['params'] = 'Parameters';
 $string['params_formula'] = 'Line {$a}: the formula cannot be read.';
 $string['params_help'] = 'Each attempt gets its own values. One definition per line:
@@ -66,12 +91,29 @@ $string['paramsheader'] = 'Per-student values';
 $string['physlabheader'] = 'Answer';
 $string['pleaseenteranswer'] = 'Please enter an answer.';
 $string['pluginname'] = 'PhysLab';
-$string['pluginname_help'] = 'The student answers with a number and a unit. Any unit of the same kind is accepted and converted on the server: 72 km/h is the same as 20 m/s. Each attempt may get its own values of the parameters, and a graph to read from. A PhysLab exercise can be put into the question text with the PhysLab button of the editor.';
+$string['pluginname_help'] = 'A physics question checked on the server. Number with a unit: any unit of the same kind is accepted and converted, 72 km/h is the same as 20 m/s; each attempt may get its own values and a graph to read from. Laboratory exercise: the student measures in a PhysLab exercise; the measurements and the result are checked. Predict, observe, explain: the student predicts and observes in an exercise and chooses the explanation.';
 $string['pluginname_link'] = 'question/type/physlab';
 $string['pluginnameadding'] = 'Adding a PhysLab question';
 $string['pluginnameediting'] = 'Editing a PhysLab question';
-$string['pluginnamesummary'] = 'A physics question answered with a number and a unit, with its own values for each student and an optional graph to read from; converted and checked on the server.';
+$string['pluginnamesummary'] = 'A physics question checked on the server: a number with a unit (with its own values for each student and a graph to read from), a laboratory exercise with its measurements, or predict, observe, explain.';
+$string['poe_choose'] = 'Choose an explanation.';
+$string['poe_correctis'] = 'The correct explanation: {$a}';
+$string['poe_explain'] = 'Explain what you observed: which explanation is right?';
+$string['poe_runfirst'] = 'First lock your prediction in the exercise and run the experiment.';
+$string['poe_summary'] = 'Prediction {$a->prediction}; explanation: {$a->choice}';
+$string['poechoices'] = 'Explanations';
+$string['poechoices_help'] = 'One explanation per line; the correct ones start with *, for example:
+
+    *At the top the weight alone keeps the cart on the circle, so v² = g R there.
+    The cart needs to reach the top of the loop, so 2 R is enough.
+
+The exercise does not show its own explanation in the question.';
+$string['preset'] = 'Exercise';
+$string['preset_help'] = 'The PhysLab exercise shown under the question text, with the seed of the attempt: every student gets their own hidden values and measurement noise.';
+$string['preset_none'] = 'None';
 $string['privacy:metadata'] = 'The PhysLab question type does not store any personal data beyond the question engine.';
+$string['tableweight'] = 'Mark for the table of measurements';
+$string['tableweight_help'] = 'The part of the mark for the measurements: the share of valid rows, less when there are fewer rows than the exercise needs (for example 6 for Ohm\'s law). The rest of the mark is for the result. The tolerance of the result is under Answer.';
 $string['tolerance'] = 'Tolerance';
 $string['tolerance_help'] = 'How far the answer may be from the correct one: a number in the unit of the question (0.1) or a percentage of the correct answer (2%). Empty means exact, up to rounding.';
 $string['unit'] = 'Unit';

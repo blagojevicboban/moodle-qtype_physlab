@@ -29,7 +29,8 @@ require_once($CFG->dirroot . '/question/engine/lib.php');
 
 /**
  * The PhysLab question type: physics questions checked on the server: a number with a unit, with per-student
- * values and an optional graph to read from.
+ * values and an optional graph to read from; a laboratory exercise with its table of measurements; or predict,
+ * observe and explain.
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
@@ -43,16 +44,33 @@ class qtype_physlab extends question_type {
      */
     public function extra_question_fields(): array {
         return ['qtype_physlab_options', 'answer', 'unit', 'tolerance', 'unitfraction', 'params',
-            'graphpoints', 'graphxlabel', 'graphylabel'];
+            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices'];
     }
 
     /**
-     * The expected answer is the only right response.
+     * The expected answer is the only right response; in poe mode each explanation is a response; in lab mode the
+     * result depends on the measurements, so responses are not classified.
      *
      * @param stdClass $questiondata
      * @return array
      */
     public function get_possible_responses($questiondata) {
+        $mode = $questiondata->options->mode ?? 'numeric';
+        if ($mode === 'lab') {
+            return [];
+        }
+        if ($mode === 'poe') {
+            $question = $this->make_question($questiondata);
+            $responses = [];
+            foreach ($question->poe_choices() as $i => $choice) {
+                $responses[$i + 1] = new question_possible_response(
+                    html_to_text($choice['text'], 0, false),
+                    $choice['correct'] ? 1 : 0
+                );
+            }
+            $responses[null] = question_possible_response::no_response();
+            return [$questiondata->id => $responses];
+        }
         $answer = trim($questiondata->options->answer . ' ' . $questiondata->options->unit);
         return [$questiondata->id => [
             0 => new question_possible_response($answer, 1),

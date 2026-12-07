@@ -3,7 +3,7 @@
 Physics questions checked on the server. Part of the PhysLab family: `filter_physlab` (simulations and laboratory
 exercises), `tiny_physlab` (TinyMCE button) and `qtype_physlab` (this one).
 
-**Status: 0.2.0 alpha (phase 4a).** One numeric answer with a unit and a tolerance. The student may answer in any unit
+**Status: 0.3.0 alpha (phase 4b).** Three kinds of question. Number with a unit: one numeric answer with a unit and a tolerance. The student may answer in any unit
 of the same kind: the server converts `72 km/h` to `20 m/s`, `298.15 K` to `25 °C`, `1 eV` to joules. A missing or
 wrong unit gets its own feedback. A PhysLab exercise can be put into the question text with the PhysLab button of the
 editor.
@@ -42,10 +42,24 @@ are not sent to the browser as data. The answer is a formula of the same paramet
 A right number with a missing or wrong unit (`4.43` for `4.43 m/s²`) gets its own feedback and the part of the mark
 set in "Right number, unit missing or wrong" (0 by default).
 
-Laboratory exercises (`lab_table`, `lab_result`) and predict-observe-explain steps come in phase 4b
-(`DOCS/physlab-plan.md`).
+### Laboratory exercise
 
-Requires `filter_physlab`.
+The student does one of the five laboratory exercises of filter_physlab (I-1 reaction time, I-2 conservation of
+energy, I-3 salt and the freezing point, I-4 mixing water, I-5 Ohm's law) in the question, with the seed of the
+attempt: each student gets their own hidden values (the unknown resistor) and measurement noise. The table of
+measurements is saved with the response as the student measures (it can also be pasted). The server checks each row
+(`classes/local/labs.php`): does it agree with the hidden values and the accuracy of the instruments? The mark is
+"Mark for the table of measurements" (30 % by default) times the share of valid rows (less with fewer rows than the
+exercise needs), plus the rest for the result, which must agree with the valid rows within the tolerance.
+`tests/fixtures/lab-vectors.json` holds rows measured in filter_physlab; all must be valid here.
+
+### Predict, observe, explain
+
+The student locks a prediction in the exercise, runs it and then chooses one of the teacher's explanations (one per
+line, the correct ones start with `*`). The exercise does not show its own explanation. Only the explanation is
+graded; the prediction is saved with the response. The response is complete only after the experiment has run.
+
+Requires `filter_physlab` 0.4.0 or later.
 
 ## License
 
