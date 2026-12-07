@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Second grade: the laboratory exercises II-1 (tangent galvanometer, the horizontal field of the Earth), II-2 (the
+  acceleration of gravity from a pendulum) and II-3 (the divergence of a laser beam) can be chosen and are checked on
+  the server like the first-grade ones (`classes/local/labs.php`, `tests/fixtures/lab-vectors.json` from
+  filter_physlab 0.6.0). Five more predict-observe-explain exercises can be chosen: motor-commutator, induction-speed,
+  spring-period, pendulum-period and half-life-prediction.
+- Fixed the Serbian Cyrillic strings whose placeholders had been transliterated (`{$а}`, `{$а->роwс}`), which showed
+  the placeholder text instead of the values.
+- Requires filter_physlab 0.6.0.
+
 ## 0.3.0
 
 - Phase 4b (0.3.0): the kind of question. Laboratory exercise: one of the five laboratory exercises of filter_physlab
