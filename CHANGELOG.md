@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - Phase 4b (0.3.0): the kind of question. Laboratory exercise: one of the five laboratory exercises of filter_physlab
   in the question with the seed of the attempt; the table of measurements is saved with the response (filled in by the
