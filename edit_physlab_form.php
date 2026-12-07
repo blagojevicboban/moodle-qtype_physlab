@@ -39,7 +39,8 @@ use qtype_physlab\local\poe;
 class qtype_physlab_edit_form extends question_edit_form {
     /** @var string[] The exercises of filter_physlab with a predict-observe-explain step. */
     public const POE_PRESETS = ['newton-second', 'newton-third', 'weightlessness', 'loop-the-loop', 'newton-tube',
-        'archimedes', 'thermal-expansion', 'water-anomaly', 'faraday-cage'];
+        'archimedes', 'thermal-expansion', 'water-anomaly', 'faraday-cage', 'motor-commutator', 'induction-speed',
+        'spring-period', 'pendulum-period', 'half-life-prediction'];
 
     /**
      * Add the PhysLab fields.

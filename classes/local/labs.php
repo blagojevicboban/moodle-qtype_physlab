@@ -36,6 +36,10 @@ class labs {
         'lab-mixing-water' => ['columns' => ['m1', 'T1', 'm2', 'T2', 'Tmix', 'Tcalc', 'diff'], 'minrows' => 5,
             'result' => 'diffmean', 'unit' => '°C'],
         'lab-ohm' => ['columns' => ['U', 'I'], 'minrows' => 6, 'result' => 'Rfit', 'unit' => 'Ω'],
+        'lab-tangent-galvanometer' => ['columns' => ['turns', 'I', 'alpha', 'tan', 'Bc'], 'minrows' => 6,
+            'result' => 'Bhfit', 'unit' => 'µT'],
+        'lab-g-pendulum' => ['columns' => ['L', 't10', 'Tp', 'Tsq'], 'minrows' => 5, 'result' => 'gfit', 'unit' => 'm/s²'],
+        'lab-laser-divergence' => ['columns' => ['Lwall', 'D'], 'minrows' => 6, 'result' => 'thetafit', 'unit' => 'mrad'],
     ];
 
     /** @var int Most rows that are read from a table. */
@@ -46,6 +50,9 @@ class labs {
 
     /** @var int[] The resistors of exercise I-5 in Ω, as RESISTORS in the filter. */
     private const RESISTORS = [47, 56, 68, 82, 100, 120, 150, 180, 220, 270, 330, 390, 470];
+
+    /** @var float Permeability of vacuum in T·m/A, as MU0 in the filter. */
+    private const MU0 = 4 * M_PI * 1e-7;
 
     /** @var float Relative error of numbers that were rounded or typed with four significant figures. */
     private const ROUNDING = 2e-3;
@@ -116,6 +123,14 @@ class labs {
             $rng = new noise($seed);
             return ['R' => self::RESISTORS[(int)floor($rng->next() * count(self::RESISTORS))]];
         }
+        if ($lab === 'lab-tangent-galvanometer') {
+            // The horizontal field of the Earth in µT, between 19 and 24.
+            return ['Bh' => 19 + 5 * (new noise($seed))->next()];
+        }
+        if ($lab === 'lab-laser-divergence') {
+            // The divergence of the beam in mrad, between 0.8 and 1.4.
+            return ['theta' => 0.8 + 0.6 * (new noise($seed))->next()];
+        }
         return [];
     }
 
@@ -139,6 +154,12 @@ class labs {
                 return self::valid_mixing($row);
             case 'lab-ohm':
                 return self::valid_ohm($row, self::hidden($lab, $seed)['R']);
+            case 'lab-tangent-galvanometer':
+                return self::valid_tangent($row, self::hidden($lab, $seed)['Bh']);
+            case 'lab-g-pendulum':
+                return self::valid_swing($row);
+            case 'lab-laser-divergence':
+                return self::valid_laser($row, self::hidden($lab, $seed)['theta']);
         }
         return false;
     }
@@ -181,6 +202,15 @@ class labs {
                 return fit::mean($column('diff'));
             case 'lab-reaction-time':
                 return fit::mean($column('t'));
+            case 'lab-tangent-galvanometer':
+                $fit = fit::origin($column('Bc'), $column('tan'));
+                return $fit === null || $fit['slope'] <= 0 ? null : 1 / $fit['slope'];
+            case 'lab-g-pendulum':
+                $fit = fit::origin($column('L'), $column('Tsq'));
+                return $fit === null || $fit['slope'] <= 0 ? null : 4 * M_PI ** 2 / $fit['slope'];
+            case 'lab-laser-divergence':
+                $fit = fit::linear($column('Lwall'), $column('D'));
+                return $fit === null || $fit['slope'] <= 0 ? null : $fit['slope'];
         }
         return null;
     }
@@ -296,5 +326,66 @@ class labs {
         }
         $current = 1000 * $r['U'] / $resistance;
         return abs($r['I'] - $current) <= self::SIGMAS * hypot(0.01, 0.005) * $current + 0.015;
+    }
+
+    /**
+     * Exercise II-1: N whole turns, the current on the ammeter (1 %, 0.01 A), the deflection of the compass in whole
+     * degrees (0.7° noise) from the field of the coil and the hidden horizontal field of the Earth, tan α and the
+     * field of the coil Bc = µ0 N I / (2 r) with r = 10 cm in µT.
+     *
+     * @param array $r
+     * @param float $earth the hidden horizontal field in µT
+     * @return bool
+     */
+    private static function valid_tangent(array $r, float $earth): bool {
+        if ($r['turns'] < 1 || $r['turns'] > 20 || $r['turns'] != floor($r['turns']) || $r['I'] < 0 || $r['I'] > 1.05
+                || $r['alpha'] != round($r['alpha'])) {
+            return false;
+        }
+        $bc = fn(float $current) => self::MU0 * $r['turns'] * $current / 0.2 * 1e6;
+        if (!self::close($r['tan'], tan(deg2rad($r['alpha'])), 1e-6) || !self::close($r['Bc'], $bc($r['I']), 1e-6)) {
+            return false;
+        }
+        // The true current lies within the accuracy of the ammeter of the reading.
+        $slack = self::SIGMAS * 0.01 * $r['I'] + 0.015;
+        $low = rad2deg(atan2($bc(max(0, $r['I'] - $slack)), $earth));
+        $high = rad2deg(atan2($bc($r['I'] + $slack), $earth));
+        return $r['alpha'] >= $low - self::SIGMAS * 0.7 - 0.5 && $r['alpha'] <= $high + self::SIGMAS * 0.7 + 0.5;
+    }
+
+    /**
+     * Exercise II-2: the length on the ruler (2 mm), the time of ten swings on the stopwatch (0.08 s), the period
+     * and its square.
+     *
+     * @param array $r
+     * @return bool
+     */
+    private static function valid_swing(array $r): bool {
+        if ($r['L'] < 0.19 || $r['L'] > 2.01 || $r['t10'] <= 0) {
+            return false;
+        }
+        if (!self::close($r['Tp'], $r['t10'] / 10, 1e-9) || !self::close($r['Tsq'], $r['Tp'] ** 2, 1e-9)) {
+            return false;
+        }
+        $slack = self::SIGMAS * 0.002 + 0.001;
+        $low = 20 * M_PI * sqrt(max(0, $r['L'] - $slack) / self::G0);
+        $high = 20 * M_PI * sqrt(($r['L'] + $slack) / self::G0);
+        return $r['t10'] >= $low - self::SIGMAS * 0.08 - 0.01 && $r['t10'] <= $high + self::SIGMAS * 0.08 + 0.01;
+    }
+
+    /**
+     * Exercise II-3: the distance on the ruler (1 cm) and the diameter of the spot D = 1 + θ L in mm on the caliper
+     * (0.3 mm noise, 0.5 mm steps) with the hidden divergence θ of the laser.
+     *
+     * @param array $r
+     * @param float $theta the hidden divergence in mrad
+     * @return bool
+     */
+    private static function valid_laser(array $r, float $theta): bool {
+        if ($r['Lwall'] < 0.9 || $r['Lwall'] > 10.1 || $r['D'] <= 0) {
+            return false;
+        }
+        $expected = 1 + $theta * $r['Lwall'];
+        return abs($r['D'] - $expected) <= self::SIGMAS * 0.3 + 0.25 + $theta * (self::SIGMAS * 0.01 + 0.005);
     }
 }

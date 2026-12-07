@@ -58,10 +58,13 @@ $string['lab_table'] = 'Vežba popunjava tabelu dok meriš; možeš i da nalepi�
 $string['lab_tablesummary'] = 'Tabela merenja (redova: {$a})';
 $string['lab_valid'] = 'Ispravna merenja: {$a->valid} od {$a->total} (vežba traži najmanje {$a->min}).';
 $string['labresult_lab-energy-pendulum'] = 'Tvoj rezultat: srednja vrednost Ek / Ep =';
+$string['labresult_lab-g-pendulum'] = 'Tvoj rezultat: g =';
+$string['labresult_lab-laser-divergence'] = 'Tvoj rezultat: divergencija θ =';
 $string['labresult_lab-mixing-water'] = 'Tvoj rezultat: srednja vrednost Tmix − Tcalc =';
 $string['labresult_lab-ohm'] = 'Tvoj rezultat: R =';
 $string['labresult_lab-reaction-time'] = 'Tvoj rezultat: srednje vreme reakcije =';
 $string['labresult_lab-salt-freezing'] = 'Tvoj rezultat: nagib T u zavisnosti od soli, u °C·kg/g =';
+$string['labresult_lab-tangent-galvanometer'] = 'Tvoj rezultat: horizontalna komponenta Zemljinog polja Bh =';
 $string['mode'] = 'Vrsta';
 $string['mode_help'] = 'Broj sa jedinicom: odgovor je broj sa jedinicom, proverava se na serveru.
 

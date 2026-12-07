@@ -58,10 +58,13 @@ $string['lab_table'] = 'The exercise fills in the table as you measure; you may 
 $string['lab_tablesummary'] = 'Table of measurements ({$a} rows)';
 $string['lab_valid'] = 'Valid measurements: {$a->valid} of {$a->total} (the exercise needs at least {$a->min}).';
 $string['labresult_lab-energy-pendulum'] = 'Your result: mean of Ek / Ep =';
+$string['labresult_lab-g-pendulum'] = 'Your result: g =';
+$string['labresult_lab-laser-divergence'] = 'Your result: the divergence θ =';
 $string['labresult_lab-mixing-water'] = 'Your result: mean of Tmix − Tcalc =';
 $string['labresult_lab-ohm'] = 'Your result: R =';
 $string['labresult_lab-reaction-time'] = 'Your result: mean reaction time =';
 $string['labresult_lab-salt-freezing'] = 'Your result: slope of T against the salt, in °C·kg/g =';
+$string['labresult_lab-tangent-galvanometer'] = 'Your result: the horizontal field of the Earth Bh =';
 $string['mode'] = 'Kind';
 $string['mode_help'] = 'Number with a unit: the answer is a number with a unit, checked on the server.
 

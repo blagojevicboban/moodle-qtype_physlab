@@ -41,7 +41,7 @@ final class labs_test extends \basic_testcase {
      */
     public function test_measured_rows(): void {
         $cases = $this->cases();
-        $this->assertCount(12, $cases);
+        $this->assertCount(18, $cases);
         foreach ($cases as $case) {
             $lab = $case['preset'];
             $name = $lab . ' ' . $case['seed'];
@@ -50,8 +50,8 @@ final class labs_test extends \basic_testcase {
             $this->assertCount(count($case['rows']), $valid, $name);
             $expected = $case['summary'][labs::LABS[$lab]['result']];
             $this->assertEqualsWithDelta($expected, labs::result($lab, $valid), 1e-9 * abs($expected), $name);
-            if (isset($case['truth']['R'])) {
-                $this->assertSame($case['truth']['R'], labs::hidden($lab, $case['seed'])['R'], $name);
+            foreach ($case['truth'] as $key => $value) {
+                $this->assertEqualsWithDelta($value, labs::hidden($lab, $case['seed'])[$key], 1e-12, $name);
             }
         }
     }
@@ -116,6 +116,29 @@ final class labs_test extends \basic_testcase {
         $this->assertFalse(labs::valid_row('lab-energy-pendulum', ['ratio' => 0.5] + $pendulum, 1));
         $toofast = ['Ek' => $pendulum['Ek'] * 1.5, 'ratio' => $pendulum['ratio'] * 1.5] + $pendulum;
         $this->assertFalse(labs::valid_row('lab-energy-pendulum', $toofast, 1));
+    }
+
+    /**
+     * The exercises of the second grade reject rows that no instrument could give.
+     */
+    public function test_second_grade_rows(): void {
+        $tangent = ['turns' => 5, 'I' => 0.3, 'alpha' => 20.0, 'tan' => tan(deg2rad(20)), 'Bc' => 9.42477796];
+        $this->assertTrue(labs::valid_row('lab-tangent-galvanometer', $tangent, 4));
+        $this->assertFalse(labs::valid_row('lab-tangent-galvanometer', ['alpha' => 60.0, 'tan' => tan(deg2rad(60))] + $tangent, 4));
+        $this->assertFalse(labs::valid_row('lab-tangent-galvanometer', ['turns' => 5.5] + $tangent, 4));
+        $this->assertFalse(labs::valid_row('lab-tangent-galvanometer', ['tan' => 0.5] + $tangent, 4));
+
+        $t10 = 20 * M_PI * sqrt(1 / 9.81);
+        $swing = ['L' => 1.0, 't10' => round($t10, 2), 'Tp' => round($t10, 2) / 10, 'Tsq' => (round($t10, 2) / 10) ** 2];
+        $this->assertTrue(labs::valid_row('lab-g-pendulum', $swing, 1));
+        $this->assertFalse(labs::valid_row('lab-g-pendulum', ['L' => 1.5] + $swing, 1));
+        $this->assertFalse(labs::valid_row('lab-g-pendulum', ['Tsq' => 1.0] + $swing, 1));
+
+        $theta = labs::hidden('lab-laser-divergence', 9)['theta'];
+        $this->assertTrue(labs::valid_row('lab-laser-divergence', ['Lwall' => 5.0, 'D' => 1 + 5 * $theta], 9));
+        $this->assertFalse(labs::valid_row('lab-laser-divergence', ['Lwall' => 5.0, 'D' => 12.0], 9));
+        $this->assertFalse(labs::valid_row('lab-laser-divergence', ['Lwall' => 15.0, 'D' => 1 + 15 * $theta], 9));
+        $this->assertNull(labs::result('lab-laser-divergence', [['Lwall' => 2.0, 'D' => 3.0], ['Lwall' => 5.0, 'D' => 2.0]]));
     }
 
     /**
