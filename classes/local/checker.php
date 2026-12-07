@@ -32,6 +32,8 @@ class checker {
     public const UNIT = 'unit';
     /** @var string The answer is not a number with a unit. */
     public const UNPARSED = 'unparsed';
+    /** @var string The number is right in the unit of the question, but the unit is missing or wrong. */
+    public const NUMBER = 'number';
 
     /** @var float Relative tolerance when the question gives none: only rounding errors. */
     private const ROUNDING = 1e-9;
@@ -69,20 +71,29 @@ class checker {
      */
     public static function check(string $response, string $answer, string $unit, string $tolerance): string {
         $expected = units::parse_quantity(trim($answer) . ' ' . trim($unit));
-        $given = units::parse_quantity($response);
-        if ($given === null || $expected === null) {
+        if ($expected === null) {
             return self::UNPARSED;
         }
-        if ($given['dims'] !== $expected['dims']) {
-            return self::UNIT;
-        }
+        $unitinfo = units::parse_unit($unit);
         $allowed = self::ROUNDING * abs($expected['value']);
         $tolerance = str_replace(',', '.', trim($tolerance));
         if (str_ends_with($tolerance, '%')) {
             $allowed += abs($expected['value']) * (float)rtrim($tolerance, '% ') / 100;
         } else if ($tolerance !== '') {
-            $allowed += (float)$tolerance * units::parse_unit($unit)['factor'];
+            $allowed += (float)$tolerance * $unitinfo['factor'];
         }
-        return abs($given['value'] - $expected['value']) <= $allowed ? self::CORRECT : self::WRONG;
+        $given = units::parse_quantity($response);
+        if ($given !== null && $given['dims'] === $expected['dims']) {
+            return abs($given['value'] - $expected['value']) <= $allowed ? self::CORRECT : self::WRONG;
+        }
+        // The number alone, read in the unit of the question: right number, missing or wrong unit.
+        $number = units::parse_number($response);
+        if ($number !== null && trim($unit) !== '') {
+            $value = ($number['value'] + $unitinfo['offset']) * $unitinfo['factor'];
+            if (abs($value - $expected['value']) <= $allowed) {
+                return self::NUMBER;
+            }
+        }
+        return $given === null ? self::UNPARSED : self::UNIT;
     }
 }

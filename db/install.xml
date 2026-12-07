@@ -8,9 +8,14 @@
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="questionid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
-        <FIELD NAME="answer" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Expected number in the unit of the question"/>
+        <FIELD NAME="answer" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Expected number, or a formula of the parameters, in the unit of the question"/>
         <FIELD NAME="unit" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Unit of the question, empty for a pure number"/>
         <FIELD NAME="tolerance" TYPE="char" LENGTH="32" NOTNULL="false" SEQUENCE="false" COMMENT="Absolute in the unit of the question, or relative with %"/>
+        <FIELD NAME="unitfraction" TYPE="number" LENGTH="12" NOTNULL="true" DEFAULT="0" SEQUENCE="false" DECIMALS="7" COMMENT="Fraction for the right number with a missing or wrong unit"/>
+        <FIELD NAME="params" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Definitions of the per-student parameters, one per line"/>
+        <FIELD NAME="graphpoints" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Points of the graph to read from, one x; y per line"/>
+        <FIELD NAME="graphxlabel" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the x axis of the graph"/>
+        <FIELD NAME="graphylabel" TYPE="char" LENGTH="64" NOTNULL="false" SEQUENCE="false" COMMENT="Label of the y axis of the graph"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

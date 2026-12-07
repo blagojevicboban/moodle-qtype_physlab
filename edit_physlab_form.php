@@ -23,10 +23,12 @@
  */
 
 use qtype_physlab\local\checker;
+use qtype_physlab\local\graph;
+use qtype_physlab\local\params;
 
 /**
- * PhysLab question editing form: an exercise can go into the question text (the PhysLab button of the editor); the
- * answer is a number with a unit and a tolerance.
+ * PhysLab question editing form: an exercise can go into the question text (the PhysLab button of the editor); each
+ * attempt may get its own values; the answer is a number or a formula with a unit and a tolerance; a graph is optional.
  *
  * @package    qtype_physlab
  * @copyright  2026 Boban Blagojević
@@ -39,10 +41,23 @@ class qtype_physlab_edit_form extends question_edit_form {
      * @param MoodleQuickForm $mform
      */
     protected function definition_inner($mform) {
+        $mform->addElement('header', 'paramsheader', get_string('paramsheader', 'qtype_physlab'));
+        $mform->setExpanded('paramsheader');
+        $mform->addElement(
+            'textarea',
+            'params',
+            get_string('params', 'qtype_physlab'),
+            ['rows' => 5, 'cols' => 60, 'class' => 'font-monospace']
+        );
+        $mform->setType('params', PARAM_RAW);
+        $mform->addHelpButton('params', 'params', 'qtype_physlab');
+
         $mform->addElement('header', 'physlabheader', get_string('physlabheader', 'qtype_physlab'));
-        $mform->addElement('text', 'answer', get_string('answer', 'qtype_physlab'), ['size' => 20]);
+        $mform->setExpanded('physlabheader');
+        $mform->addElement('text', 'answer', get_string('answer', 'qtype_physlab'), ['size' => 50]);
         $mform->setType('answer', PARAM_RAW_TRIMMED);
         $mform->addRule('answer', null, 'required', null, 'client');
+        $mform->addRule('answer', get_string('maximumchars', '', 255), 'maxlength', 255, 'server');
         $mform->addHelpButton('answer', 'answer', 'qtype_physlab');
         $mform->addElement('text', 'unit', get_string('unit', 'qtype_physlab'), ['size' => 12]);
         $mform->setType('unit', PARAM_RAW_TRIMMED);
@@ -51,6 +66,30 @@ class qtype_physlab_edit_form extends question_edit_form {
         $mform->setType('tolerance', PARAM_RAW_TRIMMED);
         $mform->setDefault('tolerance', '2%');
         $mform->addHelpButton('tolerance', 'tolerance', 'qtype_physlab');
+        $fractions = [];
+        foreach (['0', '0.25', '0.5', '0.75'] as $fraction) {
+            $fractions[$fraction] = format_float((float)$fraction * 100, 0) . '%';
+        }
+        $mform->addElement('select', 'unitfraction', get_string('unitfraction', 'qtype_physlab'), $fractions);
+        $mform->setDefault('unitfraction', '0');
+        $mform->addHelpButton('unitfraction', 'unitfraction', 'qtype_physlab');
+
+        $mform->addElement('header', 'graphheader', get_string('graphheader', 'qtype_physlab'));
+        $mform->addElement(
+            'textarea',
+            'graphpoints',
+            get_string('graphpoints', 'qtype_physlab'),
+            ['rows' => 5, 'cols' => 30, 'class' => 'font-monospace']
+        );
+        $mform->setType('graphpoints', PARAM_RAW);
+        $mform->addHelpButton('graphpoints', 'graphpoints', 'qtype_physlab');
+        foreach (['graphxlabel', 'graphylabel'] as $field) {
+            $mform->addElement('text', $field, get_string($field, 'qtype_physlab'), ['size' => 20]);
+            $mform->setType($field, PARAM_TEXT);
+            $mform->addRule($field, get_string('maximumchars', '', 64), 'maxlength', 64, 'server');
+        }
+        $mform->addHelpButton('graphxlabel', 'graphxlabel', 'qtype_physlab');
+        $mform->setExpanded('graphheader', !empty($this->question->options->graphpoints));
     }
 
     /**
@@ -61,10 +100,13 @@ class qtype_physlab_edit_form extends question_edit_form {
      */
     protected function data_preprocessing($question) {
         $question = parent::data_preprocessing($question);
-        foreach (['answer', 'unit', 'tolerance'] as $field) {
+        foreach (['answer', 'unit', 'tolerance', 'params', 'graphpoints', 'graphxlabel', 'graphylabel'] as $field) {
             if (isset($question->options->$field)) {
                 $question->$field = $question->options->$field;
             }
+        }
+        if (isset($question->options->unitfraction)) {
+            $question->unitfraction = (string)(float)$question->options->unitfraction;
         }
         return $question;
     }
@@ -78,17 +120,78 @@ class qtype_physlab_edit_form extends question_edit_form {
      */
     public function validation($fromform, $files) {
         $errors = parent::validation($fromform, $files);
+        $parsed = params::parse((string)($fromform['params'] ?? ''));
+        if ($parsed['errors']) {
+            [$line, $key] = $parsed['errors'][0];
+            $errors['params'] = get_string($key, 'qtype_physlab', $line);
+            return $errors;
+        }
+        $samples = self::sample_values($parsed['defs']);
+        if ($samples === null) {
+            $errors['params'] = get_string('params_value', 'qtype_physlab');
+            return $errors;
+        }
+        $names = array_keys($samples[0]);
+        $questiontext = (string)($fromform['questiontext']['text'] ?? '');
+        $unknown = params::unknown_placeholders($questiontext, $names);
+        if ($unknown) {
+            $list = '{' . implode('}, {', $unknown) . '}';
+            $errors['questiontext'] = get_string('error_placeholder', 'qtype_physlab', $list);
+        }
+
         $answer = (string)($fromform['answer'] ?? '');
         $unit = (string)($fromform['unit'] ?? '');
         if (\qtype_physlab\local\units::parse_unit($unit) === null) {
             $errors['unit'] = get_string('error_unit', 'qtype_physlab');
-        } else if (!checker::valid_answer($answer, $unit)) {
+        } else if (params::is_number($answer) ? !checker::valid_answer($answer, $unit) : !self::evaluates($answer, $samples)) {
             $errors['answer'] = get_string('error_answer', 'qtype_physlab');
         }
         if (!checker::valid_tolerance((string)($fromform['tolerance'] ?? ''))) {
             $errors['tolerance'] = get_string('error_tolerance', 'qtype_physlab');
         }
+
+        $points = (string)($fromform['graphpoints'] ?? '');
+        if (trim($points) !== '') {
+            $formulas = graph::parse($points);
+            $ok = $formulas !== null;
+            foreach ($ok ? $samples : [] as $values) {
+                $ok = $ok && graph::points($formulas, $values) !== null;
+            }
+            if (!$ok) {
+                $errors['graphpoints'] = get_string('error_graphpoints', 'qtype_physlab', graph::MAX_POINTS);
+            }
+        }
         return $errors;
+    }
+
+    /**
+     * Values to check the formulas with: the smallest and largest of every parameter, and a few drawn ones.
+     *
+     * @param array $defs parsed definitions
+     * @return array|null lists of values, null when some values cannot be computed
+     */
+    private static function sample_values(array $defs): ?array {
+        $samples = [params::values($defs, 1, 'min'), params::values($defs, 1, 'max')];
+        foreach ([1, 2, 3, 4, 5] as $seed) {
+            $samples[] = params::values($defs, $seed);
+        }
+        return in_array(null, $samples, true) ? null : $samples;
+    }
+
+    /**
+     * Does a formula give a number for all the sample values?
+     *
+     * @param string $formula
+     * @param array $samples
+     * @return bool
+     */
+    private static function evaluates(string $formula, array $samples): bool {
+        foreach ($samples as $values) {
+            if (params::evaluate($formula, $values) === null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

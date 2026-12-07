@@ -69,7 +69,8 @@ class qtype_physlab_renderer extends qtype_renderer {
     }
 
     /**
-     * Why the answer is wrong, when it is not just a wrong number: a missing or wrong unit, or text that is not a number.
+     * Why the answer is wrong, when it is not just a wrong number: a missing or wrong unit (with or without the right
+     * number), or text that is not a number.
      *
      * @param question_attempt $qa
      * @return string
@@ -80,7 +81,10 @@ class qtype_physlab_renderer extends qtype_renderer {
             return '';
         }
         $result = $qa->get_question()->check($response);
-        return in_array($result, ['unit', 'unparsed'], true) ? get_string('feedback_' . $result, 'qtype_physlab') : '';
+        if (!in_array($result, ['number', 'unit', 'unparsed'], true)) {
+            return '';
+        }
+        return get_string('feedback_' . $result, 'qtype_physlab');
     }
 
     /**
@@ -90,7 +94,25 @@ class qtype_physlab_renderer extends qtype_renderer {
      * @return string
      */
     public function correct_response(question_attempt $qa): string {
-        $answer = $qa->get_question()->get_correct_response()['answer'];
+        $question = $qa->get_question();
+        $value = $question->expected_value();
+        if ($value === null) {
+            return '';
+        }
+        $answer = trim(\qtype_physlab\local\params::format($value) . ' ' . self::pretty_unit($question->unit));
         return get_string('correctansweris', 'qtype_physlab', s($answer));
+    }
+
+    /**
+     * A unit as it is printed: m/s^2 as m/s², kg*m as kg·m.
+     *
+     * @param string $unit
+     * @return string
+     */
+    public static function pretty_unit(string $unit): string {
+        $digits = ['-' => '⁻', '0' => '⁰', '1' => '¹', '2' => '²', '3' => '³', '4' => '⁴', '5' => '⁵', '6' => '⁶',
+            '7' => '⁷', '8' => '⁸', '9' => '⁹'];
+        $unit = preg_replace_callback('/\^\(?(-?\d+)\)?/', fn($m) => strtr($m[1], $digits), $unit);
+        return str_replace('*', '·', $unit);
     }
 }

@@ -23,24 +23,58 @@
  */
 
 $string['answer'] = 'Correct answer';
-$string['answer_help'] = 'The expected number, in the unit below, for example 20 or 1.6e-19. A decimal comma is accepted.';
+$string['answer_help'] = 'The expected number in the unit below, for example 20 or 1.6e-19, or a formula of the parameters, for example m*g*sin(alpha*pi()/180). Formulas use a decimal point and the functions sin, cos, tan (in radians), sqrt, ln, log, exp, abs and pi().';
 $string['answerwithunit'] = 'Answer (number and unit):';
 $string['correctansweris'] = 'The correct answer is: {$a}';
-$string['error_answer'] = 'Write the answer as a number only, for example 9.81 or 1.6e-19; the unit goes in its own field.';
+$string['error_answer'] = 'Write the answer as a number only (9.81 or 1.6e-19) or as a formula of the parameters that gives a number for all their values; the unit goes in its own field.';
+$string['error_graphpoints'] = 'Write one point per line as "x; y" (numbers or formulas of the parameters), at least 2 and at most {$a} points, with x never going backwards.';
+$string['error_placeholder'] = 'These placeholders name no parameter: {$a}.';
 $string['error_tolerance'] = 'Write the tolerance as a number (in the unit of the question) or as a percentage, for example 0.1 or 2%.';
 $string['error_unit'] = 'This unit is not known. Use SI symbols such as m/s, m/s^2, kJ/(kg*K), °C or kWh.';
+$string['feedback_number'] = 'The number is right, but the unit is missing or wrong.';
 $string['feedback_unit'] = 'Check the unit: your answer measures something else, or the unit is missing.';
 $string['feedback_unparsed'] = 'The answer could not be read. Write a number and a unit, for example 20 m/s or 1,6·10^-19 C.';
+$string['graphheader'] = 'Graph to read from';
+$string['graphpoints'] = 'Points of the graph';
+$string['graphpoints_help'] = 'Leave empty for no graph. Otherwise one point per line as "x; y"; the points are joined by straight lines, for example a v-t graph:
+
+    0; 0
+    2; v
+    6; v
+    8; 0
+
+x and y may be formulas of the parameters. The graph is drawn on the server with the values of the attempt, under the question text.';
+$string['graphxlabel'] = 'Label of the x axis';
+$string['graphxlabel_help'] = 'The name and unit of each axis, for example "t (s)" and "v (m/s)". Placeholders such as {m} may be used.';
+$string['graphylabel'] = 'Label of the y axis';
+$string['params'] = 'Parameters';
+$string['params_formula'] = 'Line {$a}: the formula cannot be read.';
+$string['params_help'] = 'Each attempt gets its own values. One definition per line:
+
+* m = 2 .. 10 step 0.5: a value from 2 to 10 in steps of 0.5 (step 1 if not given);
+* mu = {0.1, 0.2, 0.25}: one of the listed values;
+* a = 9.81*sin(alpha*pi()/180): a formula of the parameters above.
+
+Names are lowercase (a letter, then letters, digits or _). In the question text, {m} shows the value and {a:2} shows it with 2 decimals. The correct answer may be a formula of the parameters.';
+$string['params_list'] = 'Line {$a}: a list is numbers in braces, for example {0.1, 0.2}.';
+$string['params_range'] = 'Line {$a}: a range goes up (from min to max) with a positive step and at most 100000 values.';
+$string['params_syntax'] = 'Line {$a}: write name = value, for example m = 2 .. 10 step 0.5.';
+$string['params_toomany'] = 'At most 30 parameters.';
+$string['params_twice'] = 'Line {$a}: this name is already defined.';
+$string['params_value'] = 'A formula gives no number for some values (division by zero, a square root of a negative number, or a name not defined above).';
+$string['paramsheader'] = 'Per-student values';
 $string['physlabheader'] = 'Answer';
 $string['pleaseenteranswer'] = 'Please enter an answer.';
 $string['pluginname'] = 'PhysLab';
-$string['pluginname_help'] = 'The student answers with a number and a unit. Any unit of the same kind is accepted and converted on the server: 72 km/h is the same as 20 m/s. A PhysLab exercise can be put into the question text with the PhysLab button of the editor.';
+$string['pluginname_help'] = 'The student answers with a number and a unit. Any unit of the same kind is accepted and converted on the server: 72 km/h is the same as 20 m/s. Each attempt may get its own values of the parameters, and a graph to read from. A PhysLab exercise can be put into the question text with the PhysLab button of the editor.';
 $string['pluginname_link'] = 'question/type/physlab';
 $string['pluginnameadding'] = 'Adding a PhysLab question';
 $string['pluginnameediting'] = 'Editing a PhysLab question';
-$string['pluginnamesummary'] = 'A physics question answered with a number and a unit, converted and checked on the server.';
+$string['pluginnamesummary'] = 'A physics question answered with a number and a unit, with its own values for each student and an optional graph to read from; converted and checked on the server.';
 $string['privacy:metadata'] = 'The PhysLab question type does not store any personal data beyond the question engine.';
 $string['tolerance'] = 'Tolerance';
 $string['tolerance_help'] = 'How far the answer may be from the correct one: a number in the unit of the question (0.1) or a percentage of the correct answer (2%). Empty means exact, up to rounding.';
 $string['unit'] = 'Unit';
 $string['unit_help'] = 'The unit of the correct answer, with SI symbols and prefixes: m/s, m/s^2, N, kJ/(kg*K), °C, kWh, eV. Leave empty for a pure number.';
+$string['unitfraction'] = 'Right number, unit missing or wrong';
+$string['unitfraction_help'] = 'Part of the mark for an answer whose number is right in the unit of the question but whose unit is missing or measures something else.';

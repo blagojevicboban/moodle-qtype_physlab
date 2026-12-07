@@ -3,7 +3,7 @@
 Physics questions checked on the server. Part of the PhysLab family: `filter_physlab` (simulations and laboratory
 exercises), `tiny_physlab` (TinyMCE button) and `qtype_physlab` (this one).
 
-**Status: 0.1.0 alpha (phase 0).** One numeric answer with a unit and a tolerance. The student may answer in any unit
+**Status: 0.2.0 alpha (phase 4a).** One numeric answer with a unit and a tolerance. The student may answer in any unit
 of the same kind: the server converts `72 km/h` to `20 m/s`, `298.15 K` to `25 °C`, `1 eV` to joules. A missing or
 wrong unit gets its own feedback. A PhysLab exercise can be put into the question text with the PhysLab button of the
 editor.
@@ -15,7 +15,34 @@ editor.
 - `classes/local/checker.php`: the check of a number with a unit and a tolerance (absolute in the unit of the question,
   or relative with `%`).
 
-Per-student parameters, laboratory exercises, graph reading and predict-observe-explain steps come in phase 4
+### Per-student values
+
+Each attempt may get its own numbers. Parameters, one per line:
+
+```text
+m = 2 .. 10 step 0.5
+alpha = 30 .. 50 step 5
+mu = {0.1, 0.2, 0.25}
+g = 9.81
+```
+
+In the question text `{m}` shows a value and `{a:2}` shows it with 2 decimals. The correct answer may be a formula:
+`g*(sin(alpha*pi()/180) - mu*cos(alpha*pi()/180))` with the unit `m/s^2`. Formulas are evaluated with Moodle's
+`calc_formula` (no `eval`). The seed is stored in the attempt, so a review or a regrade shows the same numbers.
+
+### Graph to read from
+
+Points `x; y`, one per line, which may be formulas of the parameters (`0; 0`, `t1; v`, `t2; v`, `t2 + 2; 0`), and
+the labels of the axes. The graph is drawn on the server as SVG under the question text, so the numbers of the attempt
+are not sent to the browser as data. The answer is a formula of the same parameters (the area under a v-t graph:
+`v*t1/2 + v*(t2 - t1)`).
+
+### Unit mistakes
+
+A right number with a missing or wrong unit (`4.43` for `4.43 m/s²`) gets its own feedback and the part of the mark
+set in "Right number, unit missing or wrong" (0 by default).
+
+Laboratory exercises (`lab_table`, `lab_result`) and predict-observe-explain steps come in phase 4b
 (`DOCS/physlab-plan.md`).
 
 Requires `filter_physlab`.
