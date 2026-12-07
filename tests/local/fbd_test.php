@@ -45,7 +45,8 @@ final class fbd_test extends \basic_testcase {
      * The formulas are evaluated with the values of the attempt and the angles wrap to 0 to 360.
      */
     public function test_evaluate(): void {
-        $spec = fbd::parse_spec("scene; incline; alpha\nweight; 270\nnormal; 90 + alpha; cos(alpha*pi()/180)\nfriction; 180 + alpha - 360");
+        $text = "scene; incline; alpha\nweight; 270\nnormal; 90 + alpha; cos(alpha*pi()/180)";
+        $spec = fbd::parse_spec($text . "\nfriction; 180 + alpha - 360");
         $result = fbd::evaluate($spec, ['alpha' => 30.0]);
         $this->assertEqualsWithDelta(120.0, $result['forces'][1][1], 1e-9);
         $this->assertEqualsWithDelta(cos(deg2rad(30)), $result['forces'][1][2], 1e-9);

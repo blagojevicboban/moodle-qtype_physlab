@@ -151,7 +151,8 @@ class qtype_physlab_renderer extends qtype_renderer {
             'strings' => ['hint' => get_string($isdraw ? 'draw_hint' : 'fbd_hint', 'qtype_physlab'),
                 'undo' => get_string('draw_undo', 'qtype_physlab'), 'clear' => get_string('draw_clear', 'qtype_physlab'),
                 'kind' => get_string('fbd_kind', 'qtype_physlab'), 'remove' => get_string('fbd_remove', 'qtype_physlab'),
-                'body' => get_string('fbd_body', 'qtype_physlab'), 'aria' => get_string('draw_aria', 'qtype_physlab'), 'text' => get_string('draw_text', 'qtype_physlab')]];
+                'body' => get_string('fbd_body', 'qtype_physlab'), 'aria' => get_string('draw_aria', 'qtype_physlab'),
+                'text' => get_string('draw_text', 'qtype_physlab')]];
         if ($isdraw) {
             $curve = $question->expected_curve();
             if ($curve === null) {
@@ -168,8 +169,10 @@ class qtype_physlab_renderer extends qtype_renderer {
                 return $output . html_writer::div(get_string('error_fbd_broken', 'qtype_physlab'), 'alert alert-danger');
             }
             $config['scene'] = ['name' => $expected['scene'][0], 'angle' => $expected['scene'][1]];
-            $config['kinds'] = array_map(fn($kind) => ['id' => $kind, 'label' => get_string('force_' . $kind, 'qtype_physlab')],
-                \qtype_physlab\local\fbd::KINDS);
+            $config['kinds'] = [];
+            foreach (\qtype_physlab\local\fbd::KINDS as $kind) {
+                $config['kinds'][] = ['id' => $kind, 'label' => get_string('force_' . $kind, 'qtype_physlab')];
+            }
         }
         $this->page->requires->js_call_amd('qtype_physlab/draw', 'init', [$config]);
 

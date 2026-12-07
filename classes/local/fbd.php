@@ -69,8 +69,8 @@ class fbd {
                 $scene = [$name, $name === 'incline' ? $parts[2] : null];
                 continue;
             }
-            if (!in_array($parts[0], self::KINDS, true) || count($parts) < 2 || count($parts) > 3 || $parts[1] === ''
-                    || ($parts[2] ?? 'x') === '') {
+            $badshape = count($parts) < 2 || count($parts) > 3 || $parts[1] === '' || ($parts[2] ?? 'x') === '';
+            if (!in_array($parts[0], self::KINDS, true) || $badshape) {
                 return null;
             }
             $forces[] = [$parts[0], $parts[1], $parts[2] ?? null];
@@ -115,8 +115,8 @@ class fbd {
         $forces = [];
         foreach (preg_split('/\R/u', trim($text)) as $line) {
             $parts = array_map('trim', explode(';', str_replace(',', '.', $line)));
-            if (count($parts) !== 3 || !in_array($parts[0], self::KINDS, true) || !is_numeric($parts[1])
-                    || !is_numeric($parts[2]) || (float)$parts[2] <= 0 || !is_finite((float)$parts[1])) {
+            $numbers = count($parts) === 3 && is_numeric($parts[1]) && is_numeric($parts[2]);
+            if (!$numbers || !in_array($parts[0], self::KINDS, true) || (float)$parts[2] <= 0 || !is_finite((float)$parts[1])) {
                 continue;
             }
             $forces[] = [$parts[0], fmod(fmod((float)$parts[1], 360) + 360, 360), (float)$parts[2]];
