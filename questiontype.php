@@ -1,0 +1,60 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * PhysLab question type class.
+ *
+ * @package    qtype_physlab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+require_once($CFG->libdir . '/questionlib.php');
+require_once($CFG->dirroot . '/question/engine/lib.php');
+
+/**
+ * The PhysLab question type: physics questions checked on the server. Version 0.1: one numeric answer with a unit.
+ *
+ * @package    qtype_physlab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class qtype_physlab extends question_type {
+    /**
+     * Extra database fields stored in qtype_physlab_options.
+     *
+     * @return array
+     */
+    public function extra_question_fields(): array {
+        return ['qtype_physlab_options', 'answer', 'unit', 'tolerance'];
+    }
+
+    /**
+     * The expected answer is the only right response.
+     *
+     * @param stdClass $questiondata
+     * @return array
+     */
+    public function get_possible_responses($questiondata) {
+        $answer = trim($questiondata->options->answer . ' ' . $questiondata->options->unit);
+        return [$questiondata->id => [
+            0 => new question_possible_response($answer, 1),
+            null => question_possible_response::no_response(),
+        ]];
+    }
+}
