@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+- Laboratory exercises `measure-ruler` and `measure-stopwatch` (repeated measurements with a ruler and a hand stopwatch) can be chosen in a question of the kind lab: the rows are checked against the hidden true value of the attempt, the result is the mean. All laboratory exercises of filter_physlab are now covered.
+
 ## 0.5.0
 
 - Phase 6: two new kinds of question in which the student draws. Draw a graph (`mode` draw): points placed in the

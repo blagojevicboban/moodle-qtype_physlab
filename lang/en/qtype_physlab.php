@@ -104,6 +104,8 @@ $string['labresult_lab-ohm'] = 'Your result: R =';
 $string['labresult_lab-reaction-time'] = 'Your result: mean reaction time =';
 $string['labresult_lab-salt-freezing'] = 'Your result: slope of T against the salt, in °C·kg/g =';
 $string['labresult_lab-tangent-galvanometer'] = 'Your result: the horizontal field of the Earth Bh =';
+$string['labresult_measure-ruler'] = 'Your result: mean length =';
+$string['labresult_measure-stopwatch'] = 'Your result: mean time of the fall =';
 $string['mode'] = 'Kind';
 $string['mode_draw'] = 'Draw a graph';
 $string['mode_fbd'] = 'Draw the forces on a body';

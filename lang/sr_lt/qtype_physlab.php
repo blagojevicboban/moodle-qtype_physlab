@@ -104,6 +104,8 @@ $string['labresult_lab-ohm'] = 'Tvoj rezultat: R =';
 $string['labresult_lab-reaction-time'] = 'Tvoj rezultat: srednje vreme reakcije =';
 $string['labresult_lab-salt-freezing'] = 'Tvoj rezultat: nagib T u zavisnosti od soli, u °C·kg/g =';
 $string['labresult_lab-tangent-galvanometer'] = 'Tvoj rezultat: horizontalna komponenta Zemljinog polja Bh =';
+$string['labresult_measure-ruler'] = 'Tvoj rezultat: srednja dužina =';
+$string['labresult_measure-stopwatch'] = 'Tvoj rezultat: srednje vreme pada =';
 $string['mode'] = 'Vrsta';
 $string['mode_draw'] = 'Crtanje grafika';
 $string['mode_fbd'] = 'Crtanje sila na telo';
