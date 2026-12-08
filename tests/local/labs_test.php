@@ -41,7 +41,7 @@ final class labs_test extends \basic_testcase {
      */
     public function test_measured_rows(): void {
         $cases = $this->cases();
-        $this->assertCount(18, $cases);
+        $this->assertCount(22, $cases);
         foreach ($cases as $case) {
             $lab = $case['preset'];
             $name = $lab . ' ' . $case['seed'];
@@ -133,6 +133,12 @@ final class labs_test extends \basic_testcase {
         $this->assertTrue(labs::valid_row('lab-g-pendulum', $swing, 1));
         $this->assertFalse(labs::valid_row('lab-g-pendulum', ['L' => 1.5] + $swing, 1));
         $this->assertFalse(labs::valid_row('lab-g-pendulum', ['Tsq' => 1.0] + $swing, 1));
+
+        $truth = labs::hidden('measure-ruler', 5)['truth'];
+        $this->assertTrue(labs::valid_row('measure-ruler', ['value' => $truth + 0.001], 5));
+        $this->assertFalse(labs::valid_row('measure-ruler', ['value' => $truth + 0.01], 5));
+        $this->assertTrue(labs::valid_row('measure-stopwatch', ['value' => 0.45], 5));
+        $this->assertFalse(labs::valid_row('measure-stopwatch', ['value' => 0.9], 5));
 
         $theta = labs::hidden('lab-laser-divergence', 9)['theta'];
         $this->assertTrue(labs::valid_row('lab-laser-divergence', ['Lwall' => 5.0, 'D' => 1 + 5 * $theta], 9));

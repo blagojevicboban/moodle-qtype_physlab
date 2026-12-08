@@ -40,6 +40,8 @@ class labs {
             'result' => 'Bhfit', 'unit' => 'µT'],
         'lab-g-pendulum' => ['columns' => ['L', 't10', 'Tp', 'Tsq'], 'minrows' => 5, 'result' => 'gfit', 'unit' => 'm/s²'],
         'lab-laser-divergence' => ['columns' => ['Lwall', 'D'], 'minrows' => 6, 'result' => 'thetafit', 'unit' => 'mrad'],
+        'measure-ruler' => ['columns' => ['value'], 'minrows' => 8, 'result' => 'mean', 'unit' => 'm'],
+        'measure-stopwatch' => ['columns' => ['value'], 'minrows' => 8, 'result' => 'mean', 'unit' => 's'],
     ];
 
     /** @var int Most rows that are read from a table. */
@@ -131,6 +133,13 @@ class labs {
             // The divergence of the beam in mrad, between 0.8 and 1.4.
             return ['theta' => 0.8 + 0.6 * (new noise($seed))->next()];
         }
+        if ($lab === 'measure-ruler') {
+            // The length of the pencil in m, as INSTRUMENTS.ruler in the filter.
+            return ['truth' => round((0.12 + 0.08 * (new noise($seed))->next()) * 10000) / 10000];
+        }
+        if ($lab === 'measure-stopwatch') {
+            return ['truth' => sqrt(2 * 1.2 / self::G0)];
+        }
         return [];
     }
 
@@ -160,6 +169,12 @@ class labs {
                 return self::valid_swing($row);
             case 'lab-laser-divergence':
                 return self::valid_laser($row, self::hidden($lab, $seed)['theta']);
+            case 'measure-ruler':
+                // The ruler is read to a millimetre, the spread of a reading is 0.4 mm.
+                return abs($row['value'] - self::hidden($lab, $seed)['truth']) <= self::SIGMAS * 0.0004 + 0.0006;
+            case 'measure-stopwatch':
+                // The hand stopwatch reads to 0.01 s, the spread is 0.04 s.
+                return abs($row['value'] - self::hidden($lab, $seed)['truth']) <= self::SIGMAS * 0.04 + 0.006;
         }
         return false;
     }
@@ -202,6 +217,9 @@ class labs {
                 return fit::mean($column('diff'));
             case 'lab-reaction-time':
                 return fit::mean($column('t'));
+            case 'measure-ruler':
+            case 'measure-stopwatch':
+                return fit::mean($column('value'));
             case 'lab-tangent-galvanometer':
                 $fit = fit::origin($column('Bc'), $column('tan'));
                 return $fit === null || $fit['slope'] <= 0 ? null : 1 / $fit['slope'];
