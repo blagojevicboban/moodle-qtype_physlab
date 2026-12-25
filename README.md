@@ -1,5 +1,7 @@
 # PhysLab question type for Moodle (qtype_physlab)
 
+**Website:** [PhysLab on CodeLab Edu](https://codelabedu.com/physics-lab-simulations-moodle) · [playground](https://codelabedu.com/play-physlab) · [free question packs](https://codelabedu.com/packs)
+
 Physics questions checked on the server. Part of the PhysLab family: `filter_physlab` (simulations and laboratory
 exercises), `tiny_physlab` (TinyMCE button) and `qtype_physlab` (this one).
 
