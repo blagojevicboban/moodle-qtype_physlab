@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2
+
+- The laboratory exercise with the divergence of a laser beam (lab-laser-divergence) never gave more than the mark of the table: the unit mrad could not be read, so no result was right. Prefixes of rad are read now. Attempts graded before need a regrade.
+
 ## 0.6.1
 
 - Import of Moodle XML: PhysLab questions could not be imported, also the ones exported from Moodle ("Cannot assign an empty string to a string offset"). Files exported by earlier versions can be imported now.

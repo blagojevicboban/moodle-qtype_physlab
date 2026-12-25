@@ -37,6 +37,16 @@ final class labs_test extends \basic_testcase {
     }
 
     /**
+     * The unit of the result of every exercise can be read, or no answer to it would ever be right.
+     */
+    public function test_units_can_be_read(): void {
+        foreach (labs::LABS as $lab => $definition) {
+            $this->assertNotNull(units::parse_unit($definition['unit']), $lab);
+        }
+        $this->assertSame(checker::CORRECT, checker::check('1.1 mrad', '1.1', 'mrad', '5%'));
+    }
+
+    /**
      * Every measured row is valid, the result is that of the filter, and the hidden resistor is the same.
      */
     public function test_measured_rows(): void {
