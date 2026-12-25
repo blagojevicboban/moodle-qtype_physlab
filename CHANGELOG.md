@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+- Import of Moodle XML: PhysLab questions could not be imported, also the ones exported from Moodle ("Cannot assign an empty string to a string offset"). Files exported by earlier versions can be imported now.
+
 ## 0.6.0
 
 - Laboratory exercises `measure-ruler` and `measure-stopwatch` (repeated measurements with a ruler and a hand stopwatch) can be chosen in a question of the kind lab: the rows are checked against the hidden true value of the attempt, the result is the mean. All laboratory exercises of filter_physlab are now covered.
