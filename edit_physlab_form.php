@@ -136,6 +136,15 @@ class qtype_physlab_edit_form extends question_edit_form {
         }
         $mform->addHelpButton('graphxlabel', 'graphxlabel', 'qtype_physlab');
         $mform->setExpanded('graphheader', !empty($this->question->options->graphpoints));
+
+        $previewhtml = html_writer::tag(
+            'button',
+            get_string('preview_btn', 'qtype_physlab'),
+            ['type' => 'button', 'id' => 'qtype-physlab-preview-btn', 'class' => 'btn btn-outline-primary btn-sm']
+        ) . html_writer::div('', 'mt-2', ['id' => 'qtype-physlab-preview-out']);
+        $mform->addElement('static', 'previewbox', get_string('preview_btn', 'qtype_physlab'), $previewhtml);
+        global $PAGE;
+        $PAGE->requires->js_call_amd('qtype_physlab/preview-lazy', 'init', [$this->context->id]);
     }
 
     /**

@@ -118,7 +118,11 @@ class qtype_physlab_renderer extends qtype_renderer {
         $rows = $question->table_rows($response);
         $name = $qa->get_qt_field_name('table');
         $columns = labs::columns($question->preset);
-        $output = $this->embed($qa, ['rows' => json_encode($rows)], ['table' => $name, 'columns' => $columns]);
+        $data = ['rows' => json_encode($rows)];
+        if ($options->readonly) {
+            $data['readonly'] = '1';
+        }
+        $output = $this->embed($qa, $data, ['table' => $name, 'columns' => $columns]);
         $attrs = ['name' => $name, 'id' => $name, 'rows' => 6, 'class' => 'form-control font-monospace',
             'spellcheck' => 'false'];
         if ($options->readonly) {
@@ -209,6 +213,9 @@ class qtype_physlab_renderer extends qtype_renderer {
                 'value' => (int)($response[$field] ?? 0) ?: '']);
         }
         $data = ['explain' => '0'];
+        if ($options->readonly) {
+            $data['readonly'] = '1';
+        }
         if ((int)($response['prediction'] ?? 0) >= 1) {
             $data['prediction'] = (int)$response['prediction'];
         }
