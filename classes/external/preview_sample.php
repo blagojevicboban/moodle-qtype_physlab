@@ -160,8 +160,8 @@ class preview_sample extends external_api {
                 return self::error_result($usedseed, get_string('error_forces', 'qtype_physlab'));
             }
             $parts = [];
-            foreach ($eval['forces'] as $f) {
-                $parts[] = get_string('force_' . $f['kind'], 'qtype_physlab') . ' (' . round($f['angle'], 1) . '°)';
+            foreach ($eval['forces'] as [$kind, $angle]) {
+                $parts[] = get_string('force_' . $kind, 'qtype_physlab') . ' (' . round($angle, 1) . '°)';
             }
             $forcestext = implode(', ', $parts);
         }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 - 2026-12-27
+
+- A button in the question form shows a sample of the question: the values, the correct answer, the graph and the forces.
+- Review of an attempt: the table and the prediction of the exercise are locked, the simulation can still be run.
+- The editor for drawing graphs and forces is loaded only on pages with drawing questions.
+- Requires filter_physlab 0.9.0. Maturity: beta.
+
 ## 0.6.2
 
 - The laboratory exercise with the divergence of a laser beam (lab-laser-divergence) never gave more than the mark of the table: the unit mrad could not be read, so no result was right. Prefixes of rad are read now. Attempts graded before need a regrade.

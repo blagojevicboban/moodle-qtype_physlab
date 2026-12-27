@@ -5,7 +5,7 @@
 Physics questions checked on the server. Part of the PhysLab family: `filter_physlab` (simulations and laboratory
 exercises), `tiny_physlab` (TinyMCE button) and `qtype_physlab` (this one).
 
-**Status: 0.3.0 alpha (phase 4b).** Three kinds of question. Number with a unit: one numeric answer with a unit and a tolerance. The student may answer in any unit
+**Status: 0.7.0 beta.** Three kinds of question. Number with a unit: one numeric answer with a unit and a tolerance. The student may answer in any unit
 of the same kind: the server converts `72 km/h` to `20 m/s`, `298.15 K` to `25 °C`, `1 eV` to joules. A missing or
 wrong unit gets its own feedback. A PhysLab exercise can be put into the question text with the PhysLab button of the
 editor.
@@ -80,7 +80,7 @@ is right when its kind agrees and its direction is within 15 degrees; with sizes
 force is 1) must be within 0.2, otherwise the force gets half a mark. A force that should not be there costs half a
 force. Both kinds of drawing have a text box ("The drawing as text") for those who do not use a pointer.
 
-Requires `filter_physlab` 0.6.0 or later.
+Requires `filter_physlab` 0.9.0 or later.
 
 ## Support the project
 

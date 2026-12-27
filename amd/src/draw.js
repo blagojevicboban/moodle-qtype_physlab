@@ -27,7 +27,7 @@
  * @param {Object} config
  */
 export const init = (config) => {
-    import('./draw-lazy').then((mod) => {
+    import('qtype_physlab/draw-lazy').then((mod) => {
         mod.init(config);
         return null;
     }).catch(() => null);

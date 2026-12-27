@@ -48,7 +48,7 @@ final class preview_sample_test extends \advanced_testcase {
         $res = preview_sample::execute(
             $context->id,
             'numeric',
-            'v: 10..20 step 2',
+            'v = 10 .. 20 step 2',
             'v * 2',
             'm',
             "0; 0\n2; v * 2",
@@ -62,5 +62,44 @@ final class preview_sample_test extends \advanced_testcase {
         $this->assertStringContainsString('v =', $res['params']);
         $this->assertStringEndsWith('m', $res['answer']);
         $this->assertStringContainsString('<svg', $res['svg']);
+    }
+
+    /**
+     * The forces of a free-body diagram are named, with their angles.
+     */
+    public function test_forces_preview(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+
+        $contextid = context_course::instance($course->id)->id;
+        $res = preview_sample::execute($contextid, 'fbd', '', '', '', '', '', '', "weight; 270\nnormal; 90");
+        $this->assertTrue($res['ok']);
+        $this->assertSame('weight (270°), normal force (90°)', $res['forces']);
+    }
+
+    /**
+     * A definition with an error gives its message, not an exception.
+     */
+    public function test_error_is_reported(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'editingteacher'));
+
+        $res = preview_sample::execute(context_course::instance($course->id)->id, 'numeric', 'v: 10..20', 'v * 2', 'm');
+        $this->assertFalse($res['ok']);
+        $this->assertNotSame('', $res['error']);
+    }
+
+    /**
+     * A student, who cannot edit questions, cannot use the preview.
+     */
+    public function test_student_is_refused(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $this->setUser($this->getDataGenerator()->create_and_enrol($course, 'student'));
+
+        $this->expectException(\required_capability_exception::class);
+        preview_sample::execute(context_course::instance($course->id)->id, 'numeric', '', '5', 'm');
     }
 }
