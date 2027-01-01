@@ -79,5 +79,14 @@ function xmldb_qtype_physlab_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120801, 'qtype', 'physlab');
     }
 
+    if ($oldversion < 2027010101) {
+        $table = new xmldb_table('qtype_physlab_options');
+        $field = new xmldb_field('aihints', XMLDB_TYPE_INTEGER, '2', null, XMLDB_NOTNULL, null, '0', 'forces');
+        if (!$dbman->field_exists($table, $field)) {
+            $dbman->add_field($table, $field);
+        }
+        upgrade_plugin_savepoint(true, 2027010101, 'qtype', 'physlab');
+    }
+
     return true;
 }

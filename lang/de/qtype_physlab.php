@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Lab-Tutor-Hinweise';
+$string['aihints_desc'] = 'Lernenden erlauben, bei dieser Frage schrittweise Hinweise vom Lab Tutor anzufordern';
+$string['aihints_help'] = 'Wenn aktiviert und das optionale Plugin Lab Tutor (local_labtutor) auf der Website aktiv ist, können Lernende schrittweise Hinweise anfordern, ohne die Lösung zu sehen.';
 $string['answer'] = 'Richtige Antwort';
 $string['answer_help'] = 'Die erwartete Zahl in der unten angegebenen Einheit, z. B. 20 oder 1.6e-19, oder eine Formel aus den Parametern, z. B. m*g*sin(alpha*pi()/180). Formeln verwenden einen Dezimalpunkt und die Funktionen sin, cos, tan (im Bogenmaß), sqrt, ln, log, exp, abs und pi().';
 $string['answerwithunit'] = 'Antwort (Zahl und Einheit):';

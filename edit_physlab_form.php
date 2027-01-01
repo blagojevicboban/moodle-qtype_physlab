@@ -120,6 +120,15 @@ class qtype_physlab_edit_form extends question_edit_form {
             $mform->hideIf('unitfraction', 'mode', 'eq', $hidden);
         }
 
+        $mform->addElement(
+            'advcheckbox',
+            'aihints',
+            get_string('aihints', 'qtype_physlab'),
+            get_string('aihints_desc', 'qtype_physlab')
+        );
+        $mform->addHelpButton('aihints', 'aihints', 'qtype_physlab');
+        $mform->setDefault('aihints', 0);
+
         $mform->addElement('header', 'graphheader', get_string('graphheader', 'qtype_physlab'));
         $mform->addElement(
             'textarea',

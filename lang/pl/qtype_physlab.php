@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Wskazówki Lab Tutor';
+$string['aihints_desc'] = 'Pozwól studentom prosić Lab Tutor o stopniowe wskazówki w tym pytaniu';
+$string['aihints_help'] = 'Po włączeniu i gdy opcjonalna wtyczka Lab Tutor (local_labtutor) jest aktywna w witrynie, studenci mogą prosić o stopniowe wskazówki bez oglądania rozwiązania.';
 $string['answer'] = 'Poprawna odpowiedź';
 $string['answer_help'] = 'Oczekiwana liczba w jednostce poniżej, np. 20 lub 1.6e-19, albo wzór z parametrów, np. m*g*sin(alpha*pi()/180). Wzory używają kropki dziesiętnej oraz funkcji sin, cos, tan (w radianach), sqrt, ln, log, exp, abs i pi().';
 $string['answerwithunit'] = 'Odpowiedź (liczba i jednostka):';

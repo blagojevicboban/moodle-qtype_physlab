@@ -22,6 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+$string['aihints'] = 'Lab Tutor наговештаји';
+$string['aihints_desc'] = 'Дозволи ученицима да траже постепене наговештаје од Lab Tutor-а на овом питању';
+$string['aihints_help'] = 'Када је укључено и опциони додатак Lab Tutor (local_labtutor) је активан на сајту, ученици могу тражити постепене наговештаје без готовог решења.';
 $string['answer'] = 'Тачан одговор';
 $string['answer_help'] = 'Очекивани број у јединици испод, на пример 20 или 1.6e-19, или формула параметара, на пример m*g*sin(alpha*pi()/180). Формуле користе децималну тачку и функције sin, cos, tan (у радијанима), sqrt, ln, log, exp, abs и pi().';
 $string['answerwithunit'] = 'Одговор (број и јединица):';

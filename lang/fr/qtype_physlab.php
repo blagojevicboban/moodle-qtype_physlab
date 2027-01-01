@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Indices Lab Tutor';
+$string['aihints_desc'] = 'Autoriser les étudiants à demander des indices progressifs à Lab Tutor sur cette question';
+$string['aihints_help'] = 'Lorsque cette option est activée et que le plugin facultatif Lab Tutor (local_labtutor) est actif sur le site, les étudiants peuvent demander des indices progressifs sans voir la solution.';
 $string['answer'] = 'Réponse correcte';
 $string['answer_help'] = 'Le nombre attendu dans l\'unité ci-dessous, par ex. 20 ou 1.6e-19, ou une formule des paramètres, par ex. m*g*sin(alpha*pi()/180). Les formules utilisent le point décimal et les fonctions sin, cos, tan (en radians), sqrt, ln, log, exp, abs et pi().';
 $string['answerwithunit'] = 'Réponse (nombre et unité) :';

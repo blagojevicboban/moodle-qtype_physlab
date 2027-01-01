@@ -21,6 +21,7 @@
         <FIELD NAME="tableweight" TYPE="int" LENGTH="3" NOTNULL="true" DEFAULT="30" SEQUENCE="false" COMMENT="Percentage of the mark for the table of measurements in lab mode"/>
         <FIELD NAME="poechoices" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Explanations to choose from in poe mode, one per line, the correct ones start with *"/>
         <FIELD NAME="forces" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Expected forces of a free-body diagram in fbd mode, one kind; angle; size per line"/>
+        <FIELD NAME="aihints" TYPE="int" LENGTH="2" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="May students ask the Lab Tutor for hints on this question"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>

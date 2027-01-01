@@ -85,6 +85,9 @@ class qtype_physlab_question extends question_graded_automatically {
     /** @var string The expected forces of a free-body diagram, one kind; angle; size per line. */
     public $forces = '';
 
+    /** @var int|bool May students ask the Lab Tutor for hints on this question. */
+    public $aihints = 0;
+
     /** @var int|null Seed of the attempt. */
     protected $seed = null;
 

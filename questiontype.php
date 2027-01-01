@@ -44,7 +44,7 @@ class qtype_physlab extends question_type {
      */
     public function extra_question_fields(): array {
         return ['qtype_physlab_options', 'answer', 'unit', 'tolerance', 'unitfraction', 'params',
-            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices', 'forces'];
+            'graphpoints', 'graphxlabel', 'graphylabel', 'mode', 'preset', 'tableweight', 'poechoices', 'forces', 'aihints'];
     }
 
     /**
