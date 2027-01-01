@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0 (2027010100), 2027-01-01
+
+- Graduated from beta to `MATURITY_STABLE` (1.0.0) alongside `filter_physlab` 1.0.0.
+
 ## 0.7.0 - 2026-12-27
 
 - A button in the question form shows a sample of the question: the values, the correct answer, the graph and the forces.
