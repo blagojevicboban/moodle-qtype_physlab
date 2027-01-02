@@ -3,9 +3,12 @@
 **Website:** [PhysLab on CodeLab Edu](https://codelabedu.com/physics-lab-simulations-moodle) · [playground](https://codelabedu.com/play-physlab) · [free question packs](https://codelabedu.com/packs)
 
 Physics questions checked on the server. Part of the PhysLab family: `filter_physlab` (simulations and laboratory
-exercises), `tiny_physlab` (TinyMCE button) and `qtype_physlab` (this one).
+exercises), `tiny_physlab` (TinyMCE button), `qtype_physlab` (this one) and `assignsubmission_physlab` (assignment
+submissions).
 
-**Status: 0.7.0 beta.** Three kinds of question. Number with a unit: one numeric answer with a unit and a tolerance. The student may answer in any unit
+**Status: 1.1.0 stable.** Five kinds of question (`numeric`, `lab`, `poe`, `draw`, `fbd`), live sample preview in the
+question edit form, and optional per-question AI hints via `local_labtutor`. Number with a unit: one numeric answer
+with a unit and a tolerance. The student may answer in any unit
 of the same kind: the server converts `72 km/h` to `20 m/s`, `298.15 K` to `25 °C`, `1 eV` to joules. A missing or
 wrong unit gets its own feedback. A PhysLab exercise can be put into the question text with the PhysLab button of the
 editor.
@@ -46,8 +49,10 @@ set in "Right number, unit missing or wrong" (0 by default).
 
 ### Laboratory exercise
 
-The student does one of the five laboratory exercises of filter_physlab (I-1 reaction time, I-2 conservation of
-energy, I-3 salt and the freezing point, I-4 mixing water, I-5 Ohm's law) in the question, with the seed of the
+The student does one of the ten laboratory and measurement exercises of filter_physlab (I-1 reaction time, I-2
+conservation of energy, I-3 salt and the freezing point, I-4 mixing water, I-5 Ohm's law, II-1 horizontal magnetic
+field of the Earth, II-2 gravitational acceleration with a pendulum, II-3 laser beam divergence, plus ruler and
+stopwatch measurement) in the question, with the seed of the
 attempt: each student gets their own hidden values (the unknown resistor) and measurement noise. The table of
 measurements is saved with the response as the student measures (it can also be pasted). The server checks each row
 (`classes/local/labs.php`): does it agree with the hidden values and the accuracy of the instruments? The mark is
@@ -80,7 +85,7 @@ is right when its kind agrees and its direction is within 15 degrees; with sizes
 force is 1) must be within 0.2, otherwise the force gets half a mark. A force that should not be there costs half a
 force. Both kinds of drawing have a text box ("The drawing as text") for those who do not use a pointer.
 
-Requires `filter_physlab` 0.9.0 or later.
+Requires `filter_physlab` 1.0.0 or later.
 
 ## Support the project
 

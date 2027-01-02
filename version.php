@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_physlab';
-$plugin->version   = 2027010101;
+$plugin->version   = 2027010200;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '1.1.0';
+$plugin->release   = '1.1.1';
 $plugin->dependencies = ['filter_physlab' => 2027010100];
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-qtype_physlab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-qtype_physlab/issues';

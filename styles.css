@@ -1,0 +1,76 @@
+.qtype-physlab-draw,
+.qtype-physlab-graph {
+    --qpl-bg: #fff;
+    --qpl-border: #ced4da;
+    --qpl-grid: #e9ecef;
+    --qpl-axis: #868e96;
+    --qpl-text: #495057;
+    --qpl-body-fill: #dee2e6;
+    --qpl-body-stroke: #495057;
+    --qpl-curve: #0f6cbf;
+}
+
+[data-bs-theme="dark"] .qtype-physlab-draw,
+[data-bs-theme="dark"] .qtype-physlab-graph {
+    --qpl-bg: #0d1117;
+    --qpl-border: #30363d;
+    --qpl-grid: #21262d;
+    --qpl-axis: #8b949e;
+    --qpl-text: #e6edf3;
+    --qpl-body-fill: #21262d;
+    --qpl-body-stroke: #8b949e;
+    --qpl-curve: #58a6ff;
+}
+
+.qtype-physlab-drawsvg {
+    width: 100%;
+    max-width: 560px;
+    touch-action: none;
+    background: var(--qpl-bg);
+    border: 1px solid var(--qpl-border);
+    border-radius: 4px;
+}
+
+.qtype-physlab-drawsvg .qpl-grid {
+    stroke: var(--qpl-grid);
+}
+
+.qtype-physlab-drawsvg .qpl-axis {
+    stroke: var(--qpl-axis);
+}
+
+.qtype-physlab-drawsvg .qpl-label,
+.qtype-physlab-drawsvg .qpl-body-label {
+    fill: var(--qpl-text);
+}
+
+.qtype-physlab-drawsvg .qpl-body {
+    fill: var(--qpl-body-fill);
+    stroke: var(--qpl-body-stroke);
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph {
+    background: var(--qpl-bg);
+    border: 1px solid var(--qpl-border);
+    border-radius: 4px;
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph .grid {
+    stroke: var(--qpl-grid);
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph .axis {
+    stroke: var(--qpl-axis);
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph .curve {
+    stroke: var(--qpl-curve);
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph .dot {
+    fill: var(--qpl-curve);
+}
+
+[data-bs-theme="dark"] .qtype-physlab-graph text {
+    fill: var(--qpl-text);
+}

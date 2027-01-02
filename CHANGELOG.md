@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2027010200), 2027-01-02
+
+- Added dark theme support (`styles.css`) for graph drawing (`draw`), free-body diagram (`fbd`) and server-rendered SVG graphs.
+- Updated README and Marketplace description for the stable release and all five question modes.
+
 ## 1.1.0 (2027010101), 2027-01-01
 
 - New option *Lab Tutor hints* of a question: with the plugin `local_labtutor` 0.8.0 or later installed and switched on, students can ask for hints on that question, also in a quiz. Off by default. The option is kept in Moodle XML and in backups.

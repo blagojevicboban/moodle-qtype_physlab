@@ -173,26 +173,25 @@ const initGraph = (area, config, field) => {
     let points = [];
 
     const svg = make('svg', {viewBox: `0 0 ${W} ${H}`, cls: 'qtype-physlab-drawsvg', role: 'img',
-        'aria-label': config.strings.aria, style: 'width:100%;max-width:560px;touch-action:none;background:#fff;'
-        + 'border:1px solid #ced4da;border-radius:4px'}, area, true);
+        'aria-label': config.strings.aria}, area, true);
     const grid = make('g', {}, svg, true);
     const line = make('polyline', {fill: 'none', stroke: COLORS[0], 'stroke-width': 2.5}, svg, true);
     const dots = make('g', {}, svg, true);
 
     const label = (text, x, y, anchor, extra = {}) => {
-        const node = make('text', Object.assign({x, y, 'text-anchor': anchor, 'font-size': 12, fill: '#495057'}, extra), grid,
+        const node = make('text', Object.assign({x, y, 'text-anchor': anchor, 'font-size': 12, cls: 'qpl-label'}, extra), grid,
             true);
         node.textContent = text;
     };
     for (let v = a.xmin; v <= a.xmax + a.xstep / 1e3; v += a.xstep) {
-        make('line', {x1: px(v), x2: px(v), y1: T, y2: H - B, stroke: '#e9ecef'}, grid, true);
+        make('line', {x1: px(v), x2: px(v), y1: T, y2: H - B, cls: 'qpl-grid'}, grid, true);
         label(String(round(v, 6)), px(v), H - B + 16, 'middle');
     }
     for (let v = a.ymin; v <= a.ymax + a.ystep / 1e3; v += a.ystep) {
-        make('line', {x1: L, x2: W - R, y1: py(v), y2: py(v), stroke: '#e9ecef'}, grid, true);
+        make('line', {x1: L, x2: W - R, y1: py(v), y2: py(v), cls: 'qpl-grid'}, grid, true);
         label(String(round(v, 6)), L - 6, py(v) + 4, 'end');
     }
-    make('rect', {x: L, y: T, width: W - L - R, height: H - T - B, fill: 'none', stroke: '#868e96'}, grid, true);
+    make('rect', {x: L, y: T, width: W - L - R, height: H - T - B, fill: 'none', cls: 'qpl-axis'}, grid, true);
     label(config.xlabel, (L + W - R) / 2, H - 8, 'middle', {'font-size': 13});
     label(config.ylabel, 14, (T + H - B) / 2, 'middle', {'font-size': 13, transform: `rotate(-90 14 ${(T + H - B) / 2})`});
 
@@ -350,21 +349,20 @@ const initForces = (area, config, field) => {
         });
     }
     const svg = make('svg', {viewBox: `0 0 ${W} ${H}`, cls: 'qtype-physlab-drawsvg', role: 'img',
-        'aria-label': config.strings.aria, style: 'width:100%;max-width:560px;touch-action:none;background:#fff;'
-        + 'border:1px solid #ced4da;border-radius:4px'}, area, true);
+        'aria-label': config.strings.aria}, area, true);
     const scene = make('g', {}, svg, true);
     const angle = config.scene.angle || 0;
     const rot = `rotate(${-angle} ${cx} ${cy})`;
     const body = make('g', {transform: config.scene.name === 'incline' ? rot : ''}, scene, true);
     if (config.scene.name !== 'none') {
-        make('line', {x1: -400, x2: W + 400, y1: cy + 21, y2: cy + 21, stroke: '#868e96', 'stroke-width': 3}, body, true);
+        make('line', {x1: -400, x2: W + 400, y1: cy + 21, y2: cy + 21, cls: 'qpl-axis', 'stroke-width': 3}, body, true);
         if (config.scene.name === 'flat') {
             body.removeAttribute('transform');
         }
     }
-    make('rect', {x: cx - 30, y: cy - 20, width: 60, height: 40, fill: '#dee2e6', stroke: '#495057', 'stroke-width': 2,
+    make('rect', {x: cx - 30, y: cy - 20, width: 60, height: 40, cls: 'qpl-body', 'stroke-width': 2,
         rx: 3}, body, true);
-    const bodylabel = make('text', {x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': 12, fill: '#495057',
+    const bodylabel = make('text', {x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': 12, cls: 'qpl-body-label',
         transform: config.scene.name === 'incline' ? `rotate(${-angle} ${cx} ${cy})` : ''}, scene, true);
     bodylabel.textContent = config.strings.body;
     // The body is drawn rotated with the incline, its label stays upright.
